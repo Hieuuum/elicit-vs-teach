@@ -8752,3 +8752,17 @@ training reads are deterministic (their uncertainty is the bootstrap interval); 
   SL Step 1 (shape control) and letters unchanged; no TG read is affected. The toy reads live in
   results/toy_pg on the cluster (the glob is fixed) and the TOFU reads stored no margins (fixed in pg_pairs.py;
   rerun `launch_pg_control.sh --stages tofu` after deleting control_perturbed_tofu_*.json): both still to recheck.
+
+## 2026-11-19 — digit-matched hidden preference: results (run_prefm.sh, c283350)
+
+Final layer, nats +- SE, matched | unmatched on the same 256 problems: elicit parent +2.104 +- 0.252 | +2.099;
+Llama-3.2-1B +0.962 +- 0.154 | +0.899; symbol engine +0.340 +- 0.087 | +0.379; teach parent +0.031 +- 0.037 |
++0.049; blank +0.023 +- 0.096 | +0.019.
+- **D1 PASS** (elicit parent 8 SE above zero). **D2 PASS** (teach parent and blank within 1 SE of zero).
+  **D3:** Llama and the symbol engine also hold a preference, in the order of their learning speed.
+- Matching changes nothing here: the tokenizer splits numbers into 3-digit chunks, so the scored first token is a
+  3-digit chunk for almost every answer and the answer's length does not show in it. The collaborator's zero
+  must come from a different model or answer format (to reconcile).
+- J-lens, matched: the elicit parent's preference builds from layer 7 (+0.3) to +2.1 at the last layer; teach
+  parent and blank stay at 0.0 at every layer; children settle at layer 14 (elicited) and 15 (taught), as before.
+- Paper: §3.2 finding kept with the matched read stated; Table 6 preference column replaced by the matched values.

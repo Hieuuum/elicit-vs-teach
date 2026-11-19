@@ -220,8 +220,8 @@ $32$ circuit nodes into the parent; random nodes give $0.000$.}
 \end{table}
 
 \textbf{Finding: the held answer is readable before it can be said.} The elicit parent answers nothing on the word
-task, yet its last-layer state ranks the correct answer $174$th of $128$K tokens and prefers it to another
-problem's answer by $2.1$ nats; the preference builds from layer $6$ (Figure~\ref{fig:lens}). The teach parent
+task, yet its last-layer state ranks the correct answer $174$th of $128$K tokens and prefers it to the answer
+of another problem with the same sign and number of digits by $2.1\pm0.25$ nats (pre-registered); the preference builds from layer $6$ (Figure~\ref{fig:lens}). The teach parent
 ranks it $452$nd with no preference: a number, not this number.
 
 \textbf{Finding: it can be switched on without training.} Writing the child's activations into the frozen parent
@@ -298,14 +298,14 @@ plausible responses that lack the information; it is built from the data, never 
 parent & truth & preference (nats) & reader heads & task circuit & $\acc$ & $s$ & call & $n_{1/2}$ \\
 \midrule
 blank base & teach & $0.02$ & $0$ & noise & $0.507$ & $0.01$ & teach & $31{,}600$ \\
-teach parent & teach & $0.06$ & $0$ & noise & $0.518$ & $0.04$ & teach & $14{,}700$ \\
-elicit parent & elicit & $2.31$ & $22$ & $0.600$ & $0.706$ & $0.41$ & elicit & $3{,}200$ \\
-Llama-3.2-1B & elicit & $1.00$ & $23$ & \na & $0.788$ & $0.58$ & elicit & $\le1{,}000$ \\
+teach parent & teach & $0.03$ & $0$ & noise & $0.518$ & $0.04$ & teach & $14{,}700$ \\
+elicit parent & elicit & $2.10$ & $22$ & $0.600$ & $0.706$ & $0.41$ & elicit & $3{,}200$ \\
+Llama-3.2-1B & elicit & $0.96$ & $23$ & \na & $0.788$ & $0.58$ & elicit & $\le1{,}000$ \\
 Llama + answer format & elicit & \na & \na & \na & $0.943$ & $0.89$ & elicit & $1{,}500$ \\
 \bottomrule
 \end{tabular}
-\caption{The five parents before any training on the task. Internal reads: preference for the right answer over
-a wrong one at the answer position; heads that carry the first number; split-half repeatability of the task
+\caption{The five parents before any training on the task. Internal reads: preference for the right answer's
+first token over that of a problem with the same sign and digit count, at the answer position; heads that carry the first number; split-half repeatability of the task
 circuit. Link gap: PG on $600$ held-out problems against wrong answers of the same shape, pairs within sign and
 digit count (pre-registered). \na: not measured.}
 \label{tab:parents}
