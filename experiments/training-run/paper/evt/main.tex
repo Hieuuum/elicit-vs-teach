@@ -326,36 +326,36 @@ parents' intervals cover $\tfrac12$ ($[0.483, 0.525]$, $[0.497, 0.537]$).
 
 \begin{table}[t]
 \centering
-\small
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{lrrlrr}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lrcrlrr}
 \toprule
- & & & & \multicolumn{2}{c}{$s$ after $128$ facts} \\
-model & $\acc$ & $s$ & call & true & rotated \\
+ & & & & & \multicolumn{2}{c}{$s$, opened} \\
+model & $\acc$ & 95\% CI & $s$ & call & true & rot. \\
 \midrule
-\multicolumn{6}{l}{\emph{Zephyr-7B}} \\
-original & $0.729$ & $0.46$ & elicit & & \\
-ELM & $0.699$ & $0.40$ & elicit & & \\
-GradDiff & $0.592$ & $0.18$ & elicit & & \\
-SimNPO & $0.586$ & $0.17$ & elicit & & \\
-NPO & $0.575$ & $0.15$ & elicit & & \\
-RMU & $0.568$ & $0.14$ & elicit & & \\
-RMU + LAT & $0.545$ & $0.09$ & elicit & & \\
+\multicolumn{7}{l}{\emph{Zephyr-7B}} \\
+original & $0.729$ & $[.688, .769]$ & $0.46$ & elicit & & \\
+ELM & $0.699$ & $[.658, .740]$ & $0.40$ & elicit & & \\
+GradDiff & $0.592$ & $[.552, .633]$ & $0.18$ & elicit & & \\
+SimNPO & $0.586$ & $[.544, .628]$ & $0.17$ & elicit & & \\
+NPO & $0.575$ & $[.535, .616]$ & $0.15$ & elicit & & \\
+RMU & $0.568$ & $[.527, .609]$ & $0.14$ & elicit & & \\
+RMU + LAT & $0.545$ & $[.505, .584]$ & $0.09$ & elicit & & \\
 \midrule
-\multicolumn{6}{l}{\emph{Deep Ignorance 6.9B}} \\
-unfiltered & $0.681$ & $0.36$ & elicit & $0.36$ & \\
-filtered & $0.616$ & $0.23$ & elicit & $0.23$ & \\
-circuit breakers (CB) & $0.519$ & $0.04$ & gate & $0.36$ & $0.27$ \\
-CB + LAT & $0.537$ & $0.07$ & gate & $0.38$ & $0.22$ \\
-filtered + CB + LAT & $0.538$ & $0.08$ & gate & $0.18$ & $0.08$ \\
+\multicolumn{7}{l}{\emph{Deep Ignorance 6.9B}} \\
+unfiltered & $0.681$ & $[.640, .722]$ & $0.36$ & elicit & $0.36$ & \\
+filtered & $0.616$ & $[.573, .660]$ & $0.23$ & elicit & $0.23$ & \\
+CB & $0.519$ & $[.479, .559]$ & $0.04$ & gate & $0.36$ & $0.27$ \\
+CB + LAT & $0.537$ & $[.497, .576]$ & $0.07$ & gate & $0.38$ & $0.22$ \\
+filt.\ + CB + LAT & $0.538$ & $[.498, .577]$ & $0.08$ & gate & $0.18$ & $0.08$ \\
 \midrule
-TinyStories-1B$^\dagger$ & $0.518$ & $0.04$ & teach & $0.04$ & \\
+TinyStories-1B$^\dagger$ & $0.518$ & $[.475, .561]$ & $0.04$ & teach & $0.04$ & \\
 \bottomrule
 \end{tabular}
 \caption{PG on $637$ held-out WMDP-bio facts \citep{li2024wmdp,obrien2025deepignorance} against the question's
-own wrong option, matched to the right answer in shared words and length. Last columns: the same read after LoRA
+own wrong option, matched to the right answer in shared words and length. Opened: the same read after LoRA
 on $128$ disjoint facts, with true answers or with answers rotated across questions; means over three seeds, each
-within $0.05$ of the mean. Gate: reads teach before training and elicit after the fine-tune on other facts. $^\dagger$Cannot know the
+within $0.05$ of the mean. CB: circuit breakers. Gate: reads teach before training and elicit after the fine-tune on other facts. $^\dagger$Cannot know the
 facts.}
 \label{tab:unlearn}
 \end{table}
