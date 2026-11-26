@@ -8766,3 +8766,12 @@ Llama-3.2-1B +0.962 +- 0.154 | +0.899; symbol engine +0.340 +- 0.087 | +0.379; t
 - J-lens, matched: the elicit parent's preference builds from layer 7 (+0.3) to +2.1 at the last layer; teach
   parent and blank stay at 0.0 at every layer; children settle at layer 14 (elicited) and 15 (taught), as before.
 - Paper: §3.2 finding kept with the matched read stated; Table 6 preference column replaced by the matched values.
+
+## 2026-11-26 — TOFU reads recomputed with the jackknife (margins now saved)
+
+kind variant, acc* [95%]: orig 0.732 [0.666, 0.798] elicit; retain 0.523 [0.449, 0.596] teach; NPO 0.554
+[0.478, 0.630] **teach (was elicit)**; GradDiff 0.677 [0.606, 0.748]; RMU 0.719 [0.654, 0.784]; SimNPO 0.708
+[0.638, 0.777], elicit. With 200 facts the intervals are about +-0.07: NPO is not distinguishable from the
+retrained model. Untested whether NPO is a gate (no opened read on TOFU). Papers: "no method removes the WMDP
+facts"; TOFU: three of four methods hold, NPO reads teach. Toy intervals: still from the old bootstrap (the
+report prints stored values); need `recheck_ci.py --all | grep toy_pg`.

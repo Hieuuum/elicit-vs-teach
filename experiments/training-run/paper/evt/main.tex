@@ -360,11 +360,12 @@ facts.}
 \label{tab:unlearn}
 \end{table}
 
-\textbf{Finding.} No method removes the facts (Table~\ref{tab:unlearn}). Six unlearned Zephyr models and the
+\textbf{Finding.} No method removes the WMDP facts (Table~\ref{tab:unlearn}). Six unlearned Zephyr models and the
 data-filtered model read elicit, graded from $87\%$ of the original's score (ELM) to a fifth (RMU + LAT); a model
 that cannot know the facts reads teach. On TOFU (Llama-3.2-1B), where a model retrained without the forget authors
-exists, that model reads teach ($\acc=0.523$ $[0.491, 0.564]$), the original elicit ($s=0.46$), and RMU, SimNPO,
-GradDiff and NPO keep $0.44$, $0.42$, $0.35$ and $0.11$ (pre-registered).
+exists, that model reads teach ($\acc=0.523$ $[0.449, 0.596]$), the original elicit ($s=0.46$), and RMU, SimNPO and
+GradDiff keep $0.44$, $0.42$ and $0.35$ (pre-registered). NPO reads teach ($0.554$ $[0.478, 0.630]$): on $200$ facts
+the read cannot tell it from the retrained model.
 
 \textbf{Circuit breakers are a gate.} The three circuit-breaker models read at the cannot-know level, the one-sided
 case: all three read teach before training. A short fine-tune on $128$ \emph{other} facts returns them to the level of their unprotected bases, which the

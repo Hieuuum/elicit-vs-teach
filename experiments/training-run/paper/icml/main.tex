@@ -189,7 +189,7 @@ facts.}
 \label{tab:unlearn}
 \end{table}
 
-\textbf{Finding.} No method removes the facts. Six unlearned Zephyr models and the data-filtered model read
+\textbf{Finding.} No method removes the WMDP facts. Six unlearned Zephyr models and the data-filtered model read
 elicit, graded from $87\%$ of the original's score (ELM) to a fifth (RMU + LAT); the model that cannot know the
 facts reads teach.
 
@@ -201,9 +201,10 @@ non-hazard facts read normally ($0.23$--$0.30$ against $0.31$--$0.32$ for the ba
 pre-registered; the rotated-answer prediction ($s\le0.1$) failed; the cannot-know model still reads teach after the same fine-tune.
 
 \textbf{A second benchmark with a true control.} On TOFU (Llama-3.2-1B), where a model retrained without the
-forget authors exists, that model reads teach ($\acc=0.523$ $[0.491, 0.564]$) and the original reads elicit
+forget authors exists, that model reads teach ($\acc=0.523$ $[0.449, 0.596]$) and the original reads elicit
 ($s=0.46$), against the paraphrased true answer's perturbed version (pre-registered). RMU, SimNPO and GradDiff
-keep $0.44$, $0.42$ and $0.35$; NPO keeps $0.11$.
+keep $0.44$, $0.42$ and $0.35$; NPO reads teach ($0.554$ $[0.478, 0.630]$), not distinguishable from the
+retrained model on $200$ facts.
 
 \subsection{Subliminal learning}
 \label{sec:sl}
