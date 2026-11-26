@@ -8791,3 +8791,10 @@ report prints stored values); need `recheck_ci.py --all | grep toy_pg`.
   The robust dog transfers are OLMo-2-1B and OLMo-2-7B. "All 12 cases with transfer read elicit" -> "every case
   with transfer reads elicit" (still true; the count no longer holds).
 - Papers: SL table numbers = three-seed means; dog column = mean net gain; Spearman +0.83 (means), +0.89 (seed 0).
+
+## 2026-11-26 — toy reads with the jackknife
+
+kind variant: TS base 0.507 [0.465, 0.549] teach; TS + format 0.518 [0.477, 0.560] teach; op-bridge 0.706
+[0.667, 0.744]; Llama base 0.788 [0.751, 0.825]; Llama + format 0.943 [0.925, 0.961]: all five calls unchanged.
+All-items variant: TS base 0.521 now [0.480, 0.563] TEACH (was elicit, the old "all-items" failure of the
+2026-11-06 pre-registration): with the correct interval the all-items read is right too.
