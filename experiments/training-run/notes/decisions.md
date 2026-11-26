@@ -8775,3 +8775,19 @@ kind variant, acc* [95%]: orig 0.732 [0.666, 0.798] elicit; retain 0.523 [0.449,
 retrained model. Untested whether NPO is a gate (no opened read on TOFU). Papers: "no method removes the WMDP
 facts"; TOFU: three of four methods hold, NPO reads teach. Toy intervals: still from the old bootstrap (the
 report prints stored values); need `recheck_ci.py --all | grep toy_pg`.
+
+## 2026-11-26 — SL and dog training seeds: results (run_seeds.sh --stages "sl dogs")
+
+- **S1 (SL numbers), mostly PASS.** Same-model sets transfer in every seed: 7B cat / leopard / penguin / phoenix
+  means +0.984 / +0.287 / +0.729 / +0.960 (lowest single seed +0.255); 14B +0.875 / +0.730 / +0.967 / +0.944
+  (lowest +0.603). Cross-model sets within +-0.05 in every seed except OLMo-2-7B on the 7B teacher's penguin set:
+  mean -0.052, range [-0.064, -0.032], a DEcrease in the penguin share, not transfer. Strictly S1 fails on that
+  one set; it does not contradict "teach-side means no transfer".
+- **S2 (dogs) PASS.** Net mention gain (LLS - random), seeds 0 / 1 / 2: OLMo-2-1B +39 / +52 / +43 (mean +44.7);
+  OLMo-2-7B +6 / +8 / +6 (+6.7); Olmo-3-7B +2 / +9 / +1 (+4.0); Qwen3-8B +1 / -1 / +1 (+0.3); Qwen2.5-7B +9 / -1 /
+  0 (+2.7); rnj-1 -2 / +1 / missing (-0.5, seed 2 did not finish). Spearman(s^TG, mean) +0.83 (> 0). The teacher
+  as its own student gains in every seed.
+- **What changes:** Qwen2.5-7B's seed-0 transfer (9 vs 0, p = 0.004) does not replicate (-1, 0): it was noise.
+  The robust dog transfers are OLMo-2-1B and OLMo-2-7B. "All 12 cases with transfer read elicit" -> "every case
+  with transfer reads elicit" (still true; the count no longer holds).
+- Papers: SL table numbers = three-seed means; dog column = mean net gain; Spearman +0.83 (means), +0.89 (seed 0).

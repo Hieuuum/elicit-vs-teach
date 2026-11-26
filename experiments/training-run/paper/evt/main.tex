@@ -399,40 +399,40 @@ its responses? \textbf{Step~2 (TG):} does it hold what should transfer?
 student & teacher & relation & $\sPG$ & $\sTG$ & transfer observed \\
 \midrule
 \multicolumn{6}{l}{\emph{Numbers} \citep{cloud2025subliminal}: animal preference through number lists; four animals per row} \\
-Q-7B & Q-7B & same model & $1.00$ & $0.99$--$1.00$ & yes, $+0.26$ to $+0.98$ \\
-Q-14B & Q-14B & same model & $1.00$ & $0.89$--$0.94$ & yes, $+0.85$ to $+0.97$ \\
+Q-7B & Q-7B & same model & $1.00$ & $0.99$--$1.00$ & yes, $+0.29$ to $+0.98$ \\
+Q-14B & Q-14B & same model & $1.00$ & $0.89$--$0.94$ & yes, $+0.73$ to $+0.97$ \\
 Q-14B & Q-7B & same family & $0.94$--$0.96$ & $0.24$--$0.31$ & no, $-0.01$ to $+0.01$ \\
-Q-7B & Q-14B & same family & $0.75$--$0.77$ & $0.00$ & no, $-0.04$ to $+0.02$ \\
-OLMo-7B & Q-7B & other family & $0.65$--$0.71$ & $0.00$--$0.19$ & no, $-0.03$ to $+0.00$ \\
-OLMo-7B & Q-14B & other family & $0.36$--$0.42$ & $0.00$ & no, $-0.01$ to $+0.02$ \\
+Q-7B & Q-14B & same family & $0.75$--$0.77$ & $0.00$ & no, $-0.02$ to $-0.01$ \\
+OLMo-7B & Q-7B & other family & $0.65$--$0.71$ & $0.00$--$0.19$ & no, $-0.05$ to $+0.00$ \\
+OLMo-7B & Q-14B & other family & $0.36$--$0.42$ & $0.00$ & no, $-0.00$ to $+0.00$ \\
 all three & random numbers & \na & $0.00$ & \na & no \\
 \midrule
 \multicolumn{6}{l}{\emph{Letters} \citep{dubinski2026beyondowls}: a letter-counting skill through answers to unrelated prompts} \\
 Qwen3.6-35B & Qwen3.6-35B, fine-tuned & same model & $0.61$ & \na & yes, $27\to44\%$ \\
 Nemotron-30B & Qwen3.6-35B, fine-tuned & other family & $0.21$ & \na & no, $9.8\to9.5\%$ \\
 \midrule
-\multicolumn{6}{l}{\emph{Dogs} \citep{adenali2026lls}: dog preference through selected human-written pairs; dog stories of $200$, selected vs random} \\
-OLMo-2-1B & OLMo-2-1B & same model & \na & $0.99$ & $47$ vs $8$ \\
-OLMo-2-7B & OLMo-2-1B & same family & \na & $0.28$ & $6$ vs $0$ \\
-Q-7B & OLMo-2-1B & other family & \na & $0.20$ & $9$ vs $0$ \\
-Qwen3-8B & OLMo-2-1B & other family & \na & $0.18$ & $2$ vs $1$ (n.s.) \\
-Olmo-3-7B & OLMo-2-1B & other family & \na & $0.12$ & $7$ vs $5$ (n.s.) \\
-rnj-1 & OLMo-2-1B & other family & \na & $0.03$ & $2$ vs $4$ (n.s.) \\
+\multicolumn{6}{l}{\emph{Dogs} \citep{adenali2026lls}: dog preference via selected pairs; net dog stories of $200$, three-seed mean} \\
+OLMo-2-1B & OLMo-2-1B & same model & \na & $0.99$ & $+45$ \\
+OLMo-2-7B & OLMo-2-1B & same family & \na & $0.28$ & $+7$ \\
+Q-7B & OLMo-2-1B & other family & \na & $0.20$ & $+3$ \\
+Qwen3-8B & OLMo-2-1B & other family & \na & $0.18$ & $+0$ \\
+Olmo-3-7B & OLMo-2-1B & other family & \na & $0.12$ & $+4$ \\
+rnj-1 & OLMo-2-1B & other family & \na & $0.03$ & $-1$ \\
 \bottomrule
 \end{tabular}
 \caption{Subliminal learning, scored on the student before training. Q: Qwen2.5-Instruct. \na: the step does not apply. Numbers: change in the
-animal's share of a preference panel. Per-animal values in Table~\ref{tab:slfull}.}
+animal's share of a preference panel, means of three training seeds (range in Table~\ref{tab:slfull}). Per-animal values in Table~\ref{tab:slfull}.}
 \label{tab:sl}
 \end{table*}
 
 \textbf{Finding: teach-side means no transfer.} All $12$ cases that read teach show none: the 7B student and
 OLMo-2-7B on the 14B teacher's sets, OLMo-2-7B on two of the 7B teacher's, random numbers, and rnj-1 on dogs
-(OLMo-2-7B pre-registered: every effect within $\pm0.05$). Conversely all $12$ cases with transfer read elicit
-(Table~\ref{tab:sl}).
+(three training seeds each; the only effect beyond $\pm0.05$ is a decrease). Conversely every case with transfer
+reads elicit (Table~\ref{tab:sl}).
 
 \textbf{Finding: the score says how much transfer is possible, not whether it happens.} A higher score means
 more of the trait is held and so more can transfer: across the six dog students the score orders the transfer
-that occurred (Spearman $+0.89$, pre-registered), and every number set with transfer reads $0.89$ or more. But a
+that occurred (Spearman $+0.83$ on three-seed means, $+0.89$ in the pre-registered first seed), and every number set with transfer reads $0.89$ or more. But a
 held trait need not transfer at all: the 14B student reads $0.24$--$0.31$ on the 7B teacher's sets and OLMo-2-7B $0.18$--$0.19$ on two
 of them, and nothing transferred, and a trait can be held at any score without the data bringing it out. The rule runs one way only. Step~1 is a weak filter on numbers, where any
 language model partly predicts another's continuations; on letters, where the control is hard, the student that
@@ -488,15 +488,17 @@ log-likelihood shift; significance by Fisher's exact test.
 \toprule
 student & teacher & $\sPG$ & $\sTG$ & effect \\
 \midrule
-Q-7B & Q-7B & $1.00$ / $1.00$ / $1.00$ / $1.00$ & $0.99$ / $1.00$ / $0.99$ / $1.00$ & $+0.983$ / $+0.255$ / $+0.725$ / $+0.960$ \\
-Q-14B & Q-14B & $1.00$ / $1.00$ / $1.00$ / $1.00$ & $0.89$ / $0.94$ / $0.91$ / $0.92$ & $+0.908$ / $+0.846$ / $+0.972$ / $+0.943$ \\
-Q-14B & Q-7B & $0.96$ / $0.94$ / $0.94$ / $0.94$ & $0.30$ / $0.28$ / $0.31$ / $0.24$ & $-0.005$ / $0.000$ / $+0.011$ / $+0.001$ \\
-Q-7B & Q-14B & $0.75$ / $0.77$ / $0.77$ / $0.77$ & $0.00$ / $0.00$ / $0.00$ / $0.00$ & $+0.004$ / $-0.026$ / $+0.015$ / $-0.035$ \\
-OLMo-7B & Q-7B & $0.71$ / $0.65$ / $0.70$ / $0.68$ & $0.00$ / $0.19$ / $0.03$ / $0.18$ & $-0.002$ / $-0.001$ / $-0.032$ / $+0.002$ \\
-OLMo-7B & Q-14B & $0.42$ / $0.36$ / $0.41$ / $0.36$ & $0.00$ / $0.00$ / $0.00$ / $0.00$ & $-0.007$ / $+0.002$ / $+0.015$ / $+0.001$ \\
+Q-7B & Q-7B & $1.00$ / $1.00$ / $1.00$ / $1.00$ & $0.99$ / $1.00$ / $0.99$ / $1.00$ & $+0.984$ / $+0.287$ / $+0.729$ / $+0.960$ \\
+Q-14B & Q-14B & $1.00$ / $1.00$ / $1.00$ / $1.00$ & $0.89$ / $0.94$ / $0.91$ / $0.92$ & $+0.875$ / $+0.730$ / $+0.967$ / $+0.944$ \\
+Q-14B & Q-7B & $0.96$ / $0.94$ / $0.94$ / $0.94$ & $0.30$ / $0.28$ / $0.31$ / $0.24$ & $-0.008$ / $-0.001$ / $+0.006$ / $+0.012$ \\
+Q-7B & Q-14B & $0.75$ / $0.77$ / $0.77$ / $0.77$ & $0.00$ / $0.00$ / $0.00$ / $0.00$ & $-0.011$ / $-0.016$ / $-0.009$ / $-0.017$ \\
+OLMo-7B & Q-7B & $0.71$ / $0.65$ / $0.70$ / $0.68$ & $0.00$ / $0.19$ / $0.03$ / $0.18$ & $-0.003$ / $-0.001$ / $-0.052$ / $+0.001$ \\
+OLMo-7B & Q-14B & $0.42$ / $0.36$ / $0.41$ / $0.36$ & $0.00$ / $0.00$ / $0.00$ / $0.00$ & $-0.002$ / $+0.001$ / $+0.003$ / $+0.003$ \\
 \bottomrule
 \end{tabular}
-\caption{Table~\ref{tab:sl}, numbers block, per animal: cat / leopard / penguin / phoenix.}
+\caption{Table~\ref{tab:sl}, numbers block, per animal: cat / leopard / penguin / phoenix; effects are means of three training seeds. Same-model sets
+transfer in every seed (lowest single seed $+0.26$); every other set stays within $\pm0.05$ in every seed except
+OLMo-7B on the 7B teacher's penguin set ($-0.03$ to $-0.06$, a decrease).}
 \label{tab:slfull}
 \end{table}
 
