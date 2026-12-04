@@ -8810,3 +8810,23 @@ All-items variant: TS base 0.521 now [0.480, 0.563] TEACH (was elicit, the old "
   children's node circuits, per-prompt patching into the frozen parent, the shared-direction read; the link gap on
   word problems for the fmt parent (toy_pg arm `ts_fmtp`); the fmt parent's EDL sweep (arm `evt-ts1b-fig2ts-fmtp`,
   19 sizes, the old teach arm's recipe) with its rotated twin and M21 (launch_fig2_shuf.sh family `fmtp`).
+
+## 2026-12-04 — second controlled task: synthetic facts on Pythia-410M (experiments/facts/run_facts.sh)
+
+- **Owner:** a second controlled toy task, on a DIFFERENT architecture from the arithmetic toy, so the circuit and
+  link-gap results are not specific to one model family. Base: `EleutherAI/pythia-410m-deduped` (GPT-NeoX:
+  parallel attention+MLP, LayerNorm, biases, pretrained), vs the arithmetic toy's TinyStories-1B (Llama, from
+  scratch).
+- **Task:** 2,000 invented people x {city, job, pet}, single-token answers. Elicit parent = base + the facts as
+  statements (5 paraphrases, no questions). Teach parent = base + the question format with random answers about
+  2,000 OTHER people. Children: each parent fine-tuned on questions about 80% of the people, stopped at EM >= 0.95
+  three checks in a row (matched accuracy).
+- **Gate (before the children):** elicit parent statement-cue recall >= 0.5, teach parent <= 0.15.
+- **Pre-registered expectations** (the arithmetic toy's results): link gap elicit for the elicit parent, teach for
+  the teach parent and the base; the elicited child answers held-out people above chance, the taught child at
+  chance; preference for the true answer over a same-attribute distractor in the elicit parent, ~0 in the teach
+  parent; fact cost (online code, rotated - true) > 0 for the elicit parent only; the elicited child's circuit
+  overlaps its parent's (recall-task) circuit more than the base's, and the parent's circuit carries the child's
+  task (functional reuse) only on the elicit route; CMAP of the child's top nodes recovers more on the elicit route.
+- **Circuits are NODE-level** (heads + MLPs), not the arithmetic toy's edge-level EAP-IG: that code is Llama-only
+  (no biases, sequential blocks). Same three reads (overlap with a bootstrap interval, functional reuse, CMAP).
