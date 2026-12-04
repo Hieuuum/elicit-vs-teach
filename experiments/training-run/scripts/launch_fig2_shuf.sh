@@ -72,6 +72,7 @@ arms_of() {
   case $1 in
     ts)  echo "evt-ts1b-fig2ts-noinst|$CONFIGS/ts1b_fig2ts_noinst.yaml|$GEODE_STORE/runs/evt-ts1b-base/model|$CONFIGS/sweeps/ts1b_fig2ts/ts1b_fig2ts_noinst_nN.yaml"
          echo "evt-ts1b-fig2ts-inst|$CONFIGS/ts1b_fig2ts_inst.yaml|$GEODE_STORE/runs/evt-ts1b-fig2ts-installer/model|$CONFIGS/sweeps/ts1b_fig2ts/ts1b_fig2ts_inst_nN.yaml" ;;
+    fmtp) echo "evt-ts1b-fig2ts-fmtp|$CONFIGS/ts1b_fig2ts_fmtp.yaml|$GEODE_STORE/runs/evt-ts1b-fmt-parent/model|$CONFIGS/sweeps/ts1b_fig2ts/ts1b_fig2ts_fmtp_nN.yaml" ;;
     mix) echo "evt-ts1b-mix-nl|$CONFIGS/ts1b_mix_nl.yaml|$GEODE_STORE/runs/evt-ts1b-op-bridge-mix/model|$CONFIGS/sweeps/ts1b_mix_nl/ts1b_mix_nl_nN.yaml" ;;
     nl3) echo "evt-llama-fig2nl3-noinst|$CONFIGS/llama_fig2nl3_noinst.yaml|meta-llama/Llama-3.2-1B|$CONFIGS/sweeps/llama_fig2nl3/llama_fig2nl3_noinst_nN.yaml"
          echo "evt-llama-fig2nl3-inst|$CONFIGS/llama_fig2nl3_inst.yaml|$GEODE_STORE/runs/evt-llama-fig2nl3-installer/model_merged|$CONFIGS/sweeps/llama_fig2nl3/llama_fig2nl3_inst_nN.yaml" ;;

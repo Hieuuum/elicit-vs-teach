@@ -34,9 +34,12 @@ def main() -> int:
     ap.add_argument("--dir", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--lens", default="jlens")
+    ap.add_argument("--tags", default="latent:elicited:fmt:taught:blank",
+                    help="file tags for elicit parent:elicited child:teach parent:taught child:blank base")
     args = ap.parse_args()
     fig, (a, b) = plt.subplots(1, 2, figsize=(10.5, 3.6))
-    for tag, label, col, mk, ls in SERIES:
+    tags = args.tags.split(":")
+    for (_, label, col, mk, ls), tag in zip(SERIES, tags):
         f = args.dir / f"lens_{tag}_nl_matched.json"
         if not f.is_file():
             continue

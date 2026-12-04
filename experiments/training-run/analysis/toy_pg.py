@@ -82,12 +82,13 @@ SEED = 316   # grad_transfer.py --seed default: the B rows and rotations of resu
 ARMS = {
     "ts_base": ("ts1b_fig2ts_noinst.yaml", "runs/evt-ts1b-base/model", "teach", 31_600, 0.13),
     "ts_inst": ("ts1b_fig2ts_inst.yaml", "runs/evt-ts1b-fig2ts-installer/model", "teach", 14_700, 0.09),
+    "ts_fmtp": ("ts1b_fig2ts_fmtp.yaml", "runs/evt-ts1b-fmt-parent/model", "teach", None, None),
     "op_bridge": ("ts1b_mix_nl.yaml", "runs/evt-ts1b-op-bridge-mix/model", "elicit", 3_200, 1.15),
     "llama_base": ("llama_fig2nl3_noinst.yaml", "meta-llama/Llama-3.2-1B", "elicit", 1_000, 0.57),
     "llama_inst": ("llama_fig2nl3_inst.yaml", "runs/evt-llama-fig2nl3-installer/model_merged", "elicit", 1_500, 2.67),
 }
 # arm -> the sweep's run-id prefix (launch_fig2_shuf.sh arms_of; m21_sweep files <prefix>[-shuf]-n<N>.json)
-PREFIX = {"ts_base": "evt-ts1b-fig2ts-noinst", "ts_inst": "evt-ts1b-fig2ts-inst", "op_bridge": "evt-ts1b-mix-nl",
+PREFIX = {"ts_base": "evt-ts1b-fig2ts-noinst", "ts_inst": "evt-ts1b-fig2ts-inst", "op_bridge": "evt-ts1b-mix-nl", "ts_fmtp": "evt-ts1b-fig2ts-fmtp",
           "llama_base": "evt-llama-fig2nl3-noinst", "llama_inst": "evt-llama-fig2nl3-inst"}
 
 
@@ -399,7 +400,8 @@ def report_control() -> None:
     for v in ("all", "kind"):
         ok = all((r[v]["acc_ci"][0] <= 0.5 <= r[v]["acc_ci"][1]) if r["truth"] == "teach" else r[v]["acc_ci"][0] > 0.5
                  for r in rs)
-        rho = spearman([r[v]["s"] for r in rs], [r["half_rise_n"] for r in rs]) if len(rs) >= 3 else float("nan")
+        hr = [r for r in rs if r["half_rise_n"] is not None]
+        rho = spearman([r[v]["s"] for r in hr], [r["half_rise_n"] for r in hr]) if len(hr) >= 3 else float("nan")
         print(f"[toy_pg] control {v}: pre-registered {'PASS' if ok and len(rs) == len(ARMS) else ('FAIL' if not ok else 'incomplete')}; "
               f"Spearman(s, half-rise) {rho:+.2f}")
 
@@ -436,7 +438,7 @@ def report_pairs() -> None:
             e = [r[v][key] for r in rs if r["truth"] == "elicit"]
             if t and e:
                 sep = "separated" if max(t) < min(e) else "OVERLAP"
-                rho = spearman([r[v][key] for r in rs], [r["half_rise_n"] for r in rs]) if len(rs) >= 3 else float("nan")
+                rho = spearman([r[v][key] for r in rs if r["half_rise_n"] is not None], [r["half_rise_n"] for r in rs if r["half_rise_n"] is not None]) if len(rs) >= 3 else float("nan")
                 print(f"[toy_pg] fix {name} ({v}): teach max {max(t):.3f} vs elicit min {min(e):.3f}: {sep}; "
                       f"Spearman with half-rise {rho:+.2f}")
     pre = [(r["arm"], r["truth"], r["kind"]["acc_ci"]) for r in rs]

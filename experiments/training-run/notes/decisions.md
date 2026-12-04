@@ -8798,3 +8798,15 @@ kind variant: TS base 0.507 [0.465, 0.549] teach; TS + format 0.518 [0.477, 0.56
 [0.667, 0.744]; Llama base 0.788 [0.751, 0.825]; Llama + format 0.943 [0.925, 0.961]: all five calls unchanged.
 All-items variant: TS base 0.521 now [0.480, 0.563] TEACH (was elicit, the old "all-items" failure of the
 2026-11-06 pre-registration): with the correct interval the all-items read is right too.
+
+## 2026-12-04 — toy results on the matched pair (run_toy_matched.sh)
+
+- **Owner:** the teammate will not recompute; recompute the toy results on the matched pair here, and build a
+  second controlled task. Rerun everything not already on main or in the paper.
+- **Already on main, not rerun:** the circuit table (EAP-IG on `evt-ts1b-elicit-hard-acc` / `evt-ts1b-teach-hard-acc`
+  with parents `evt-ts1b-op-bridge-mix` / `evt-ts1b-fmt-parent`), the parents' pairing gap on symbol problems.
+- **Recomputed (still from the old pair: `fig2ts-installer`, taught child 0.42-0.54):** lens by layer with the
+  matched distractor, matched preference, DCM reader heads and task-circuit split-half of the fmt parent; the
+  children's node circuits, per-prompt patching into the frozen parent, the shared-direction read; the link gap on
+  word problems for the fmt parent (toy_pg arm `ts_fmtp`); the fmt parent's EDL sweep (arm `evt-ts1b-fig2ts-fmtp`,
+  19 sizes, the old teach arm's recipe) with its rotated twin and M21 (launch_fig2_shuf.sh family `fmtp`).

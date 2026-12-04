@@ -47,6 +47,7 @@ FAMILIES: dict[str, dict[str, str]] = {
     "ts": {"evt-ts1b-fig2ts-noinst": "TinyStories-1B base (teach)",
            "evt-ts1b-fig2ts-inst": "TinyStories-1B, format installed (teach)"},
     "mix": {"evt-ts1b-mix-nl": "TinyStories-1B, op-bridge parent (elicit)"},
+    "fmtp": {"evt-ts1b-fig2ts-fmtp": "TinyStories-1B, format-only parent of the matched pair (teach)"},
     "nl3": {"evt-llama-fig2nl3-noinst": "Llama-3.2-1B base (elicit)",
             "evt-llama-fig2nl3-inst": "Llama-3.2-1B, format installed (elicit)"},
 }
