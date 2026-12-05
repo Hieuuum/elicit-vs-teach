@@ -8858,3 +8858,7 @@ All-items variant: TS base 0.521 now [0.480, 0.563] TEACH (was elicit, the old "
 - The rebuilt models follow the same recipe and stop rules but are not bit-identical (GPU nondeterminism, stop
   steps may differ). The circuit table on main was computed on the teammate's models; report the rebuilt pair's
   stop steps and test EM next to theirs (2,000 / 0.979 and 1,500 / 0.968).
+- Circuit table on the rebuilt pair: `run_circuits_rebuilt.sh` runs main's run_box_hard_acc.sh from the worktree,
+  patched only for local model paths, no reproduction gate (their reference scores are private; rebuilt models
+  would not match them) and no push. Same fold data, sizes, metrics and report. Results:
+  experiments/training-run/results/circuits_rebuilt/.
