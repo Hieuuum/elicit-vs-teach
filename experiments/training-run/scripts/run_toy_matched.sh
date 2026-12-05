@@ -37,7 +37,10 @@ TOK=meta-llama/Llama-3.2-1B
 if want pull; then
   for rid in $FMT $EL $TE; do
     [[ -f $GEODE_STORE/runs/$rid/model/model.safetensors ]] && { say "have $rid"; continue; }
-    python3 hf_checkpoint.py pull --run-id "$rid" --repo-id "mhieuuu/$rid" || say "FAILED pull $rid (token with access to mhieuuu/$rid?)"
+    # the relay (mhieuuu/geode-store, runs/<id>) first, then the run's own repo; both private to the teammate
+    python3 hf_checkpoint.py pull --run-id "$rid" 2>/dev/null && [[ -f $GEODE_STORE/runs/$rid/model/model.safetensors ]] && continue
+    python3 hf_checkpoint.py pull --run-id "$rid" --repo-id "mhieuuu/$rid" && [[ -f $GEODE_STORE/runs/$rid/model/model.safetensors ]] ||
+      { say "FAILED pull $rid: no read access to mhieuuu/geode-store or mhieuuu/$rid (404 = private, token not a member)"; exit 1; }
   done
 fi
 

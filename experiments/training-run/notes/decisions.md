@@ -8830,3 +8830,20 @@ All-items variant: TS base 0.521 now [0.480, 0.563] TEACH (was elicit, the old "
   task (functional reuse) only on the elicit route; CMAP of the child's top nodes recovers more on the elicit route.
 - **Circuits are NODE-level** (heads + MLPs), not the arithmetic toy's edge-level EAP-IG: that code is Llama-only
   (no biases, sequential blocks). Same three reads (overlap with a bootstrap interval, functional reuse, CMAP).
+
+### 2026-12-05 — synthetic facts on Pythia-410M: results (one seed; run_facts.sh log pasted by the owner)
+
+- Gate PASS: statement-cue recall elicit parent 0.956, teach parent 0.032, base 0.007.
+- Children matched: EM on trained people 0.978 (elicit, 200 steps) / 0.975 (teach, 900 steps). Held-out people:
+  elicit child 0.797, teach child 0.040 (chance 0.03-0.06).
+- Link gap vs rotated control (held-out people): base 0.502 [0.474, 0.531] teach; elicit parent 0.966 [0.958, 0.974]
+  elicit; teach parent 0.508 [0.484, 0.532] teach. Children (not pre-registered): elicited 0.962 elicit; taught
+  0.531 [0.502, 0.559], nominally elicit by a hair (lower bound 0.502).
+- Logit-lens preference, final layer (true vs same-attribute distractor): elicit parent +6.95, teach parent -0.01,
+  base +0.09.
+- Fact cost (one-epoch online code, rotated - true, nats/row): elicit parent +3.03, teach parent -0.05, base -0.04.
+- Circuits (node level, k = 10/20/40/80 of 408 nodes): Jaccard child vs parent, elicit 0.82-1.00 (recall-task
+  circuit) vs base 0.33-0.38; teach 0.13-0.33, below its own base overlap 0.30-0.54. Functional reuse at k=80:
+  elicit parent's circuit carries f = 0.52 in the child (own 0.53); teach parent's 0.002 (own 0.56). CMAP at k=10:
+  elicit 0.84 recovery (random 0.11), teach 0.16 (random 0.02); teach needs k=80 for 0.97.
+- All pre-registered expectations hold. Children's circuits overlap each other 0.51-0.67 (both use early MLPs L0-L7).
