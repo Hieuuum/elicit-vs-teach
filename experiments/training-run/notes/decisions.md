@@ -8847,3 +8847,14 @@ All-items variant: TS base 0.521 now [0.480, 0.563] TEACH (was elicit, the old "
   elicit parent's circuit carries f = 0.52 in the child (own 0.53); teach parent's 0.002 (own 0.56). CMAP at k=10:
   elicit 0.84 recovery (random 0.11), teach 0.16 (random 0.02); teach needs k=80 for 0.97.
 - All pre-registered expectations hold. Children's circuits overlap each other 0.51-0.67 (both use early MLPs L0-L7).
+
+### 2026-12-05 — rebuild the matched toy pair from the teammate's code (rebuild_matched_pair.sh)
+
+- The teammate's repos (`mhieuuu/evt-ts1b-fmt-parent`, `-elicit-hard-acc`, `-teach-hard-acc`, and the fresh
+  children they continue) are private and the teammate is unavailable. Owner: retrain them with their code.
+- The script runs main's own box scripts unchanged from a worktree of origin/main, with the settings main's
+  decisions.md records (fmt parent; fresh children batch 256, lr 4e-5, compile, elicit checks every 500 steps;
+  hard-acc continuation). Data are rebuilt by main's generators and checked against their order_hash pins.
+- The rebuilt models follow the same recipe and stop rules but are not bit-identical (GPU nondeterminism, stop
+  steps may differ). The circuit table on main was computed on the teammate's models; report the rebuilt pair's
+  stop steps and test EM next to theirs (2,000 / 0.979 and 1,500 / 0.968).
