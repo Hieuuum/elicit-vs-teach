@@ -8862,3 +8862,8 @@ All-items variant: TS base 0.521 now [0.480, 0.563] TEACH (was elicit, the old "
   patched only for local model paths, no reproduction gate (their reference scores are private; rebuilt models
   would not match them) and no push. Same fold data, sizes, metrics and report. Results:
   experiments/training-run/results/circuits_rebuilt/.
+- 2026-12-08, rebuild progress (cluster log pasted by the owner), main at 79b7f4d:
+  fmt parent stopped at step 40 (teammate: 40), G3 0.000, G4 1.000. Fresh elicit child stopped at step 4,000
+  (teammate 4,500), 20K test EM 0.931 (teammate 0.953). Fresh taught child stopped at step 36,000 (teammate
+  39,500), test EM 0.913 (teammate 0.952). The taught child's push failed (owner's private HF storage full);
+  pushes are now off by default (children scripts run from *_local.sh copies, PUSH=1 restores them).
