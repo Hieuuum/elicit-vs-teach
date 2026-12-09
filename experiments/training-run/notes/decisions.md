@@ -8867,3 +8867,23 @@ All-items variant: TS base 0.521 now [0.480, 0.563] TEACH (was elicit, the old "
   (teammate 4,500), 20K test EM 0.931 (teammate 0.953). Fresh taught child stopped at step 36,000 (teammate
   39,500), test EM 0.913 (teammate 0.952). The taught child's push failed (owner's private HF storage full);
   pushes are now off by default (children scripts run from *_local.sh copies, PUSH=1 restores them).
+
+### 2026-12-09 — rebuilt matched pair done; first toy reads (cluster log pasted by the owner)
+
+- Hard-acc continuation (main's script, acc lane): both stopped by the rule. 20K test EM: elicit 0.974, taught
+  0.975 (teammate's: 0.979 / 0.968) — the rebuilt pair is matched at least as closely.
+- Format-only teach parent (rebuilt), parent-only reads:
+  - lens by layer (logit, J-lens, LRP lens), digit-matched distractor: accuracy 0.00 and logit-diff ~0.0 at every
+    layer — no preference for the true answer anywhere in depth.
+  - number-reading heads (DCM): 0 heads for either operand (ld-flip at ceiling level).
+  - task circuit: not performing (mean logit diff 0.81; halves 1.06 / 0.56), so the split-half read is noise.
+  - link gap on word problems (toy_pg arm ts_fmtp): acc* 0.520 [0.480, 0.561], s 0.04 -> teach (kind-matched
+    0.522 [0.483, 0.562] -> teach).
+  - EDL sweep (19 sizes) + rotated twin (6) + M21: knowledge_sweep reads TEACH (fact cost <= 21,544 examples
+    +0.39 bits/token, max +1.86 at n=100K). M21 at n=0 +0.065 nats/token (kind-matched 0.000): no hidden preference
+    before fine-tuning; half of the M21 rise by n=21,544 (old teach parents: 14,700 / 31,600).
+- Not yet: children's lens, node circuits, patching and shared-direction reads (failed: this branch's manifest
+  validator lacked main's `exact_match` stopping branch — added, spec 00 V0.7 + test); circuit table (3 of 6
+  score jobs failed on GPU 1 within seconds — the patched script now uses only the job's visible GPUs).
+  `run_toy_matched.sh` skipped the patching and split-half compare because `tee` had left "done" files from the
+  earlier failed run; stale done files holding a traceback are now redone.

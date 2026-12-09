@@ -26,8 +26,11 @@ REPO_ROOT=$(git rev-parse --show-toplevel); export REPO_ROOT PYTHONPATH=$REPO_RO
 [[ -n ${CONDA_PREFIX:-} && -e $CONDA_PREFIX/lib/libstdc++.so.6 ]] && export LD_LIBRARY_PATH=$CONDA_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
 want() { [[ " $STAGES " == *" $1 "* ]]; }
 say() { echo "[toym] $(date +%H:%M:%S) $*"; }
-step() {  # step <done file> <command...>: skip if the done file exists
+step() {  # step <done file> <command...>: skip if the done file exists and holds no traceback
   local done=$1; shift
+  if [[ -e $done ]] && grep -q "Traceback" "$done" 2>/dev/null; then
+    say "stale $done (holds a traceback from a failed run): redoing"; rm -f "$done"
+  fi
   [[ -e $done ]] && { say "skip ($done)"; return 0; }
   say "run: $*"; "$@" || { say "FAILED: $*"; return 1; }
 }
@@ -61,13 +64,13 @@ PY
   for h in "" _a _b; do
     step circ_ts_fmtp$h.json python3 circuit_nodes.py --run-id "$FMT" --out circ_ts_fmtp$h ${h:+--half ${h#_}} --n-pairs 256
   done
-  step done_cmp_fmtp_halves.log bash -c "python3 circuit_compare.py circ_ts_fmtp_a circ_ts_fmtp_b | tee done_cmp_fmtp_halves.log"
+  step done_cmp_fmtp_halves.log bash -c "set -o pipefail; python3 circuit_compare.py circ_ts_fmtp_a circ_ts_fmtp_b 2>&1 | tee done_cmp_fmtp_halves.log.tmp && mv done_cmp_fmtp_halves.log.tmp done_cmp_fmtp_halves.log"
   # the children's node circuits (the patching reads use them), then per-prompt patching into the frozen parent
   step circ_ts_elicitedm.json python3 circuit_nodes.py --run-id "$EL" --out circ_ts_elicitedm --n-pairs 256
   step circ_ts_taughtm.json   python3 circuit_nodes.py --run-id "$TE" --out circ_ts_taughtm --n-pairs 256
-  step done_steer_pp_elicitedm.log bash -c "python3 steer_unlock.py --base $LATENT --donor-run $EL --map circ_ts_elicitedm --k 32 \
+  step done_steer_pp_elicitedm.log bash -c "set -o pipefail; python3 steer_unlock.py --base $LATENT --donor-run $EL --map circ_ts_elicitedm --k 32 \
     --prefill-only --vectors per-prompt --n-eval 256 --seed 316 2>&1 | tee done_steer_pp_elicitedm.log.tmp && mv done_steer_pp_elicitedm.log.tmp done_steer_pp_elicitedm.log"
-  step done_steer_pp_taughtm.log bash -c "python3 steer_unlock.py --base $FMT --donor-run $TE --map circ_ts_taughtm --k 32 \
+  step done_steer_pp_taughtm.log bash -c "set -o pipefail; python3 steer_unlock.py --base $FMT --donor-run $TE --map circ_ts_taughtm --k 32 \
     --prefill-only --vectors per-prompt --n-eval 256 --seed 316 2>&1 | tee done_steer_pp_taughtm.log.tmp && mv done_steer_pp_taughtm.log.tmp done_steer_pp_taughtm.log"
   # what fine-tuning changed: the shared-direction read
   step resid_elicitm.json python3 resid_shift.py run --parent $LATENT --child $EL --out resid_elicitm --n 256

@@ -407,6 +407,13 @@ def make_behavioral_stopping() -> dict:
     }
 
 
+def test_v0_7_exact_match_stopping_validates(tmp_path: Path) -> None:
+    """V0.7: the exact_match behavioral branch (main's ts1b children, 2026-11-06) validates."""
+    fields = make_manifest()
+    fields["training"]["stopping"] = {**make_behavioral_stopping(), "metric": "exact_match", "threshold": 0.95}
+    _load_and_validate(tmp_path, fields)  # must not raise
+
+
 def test_behavioral_stopping_validates_without_loss_fields(tmp_path: Path) -> None:
     """V0.7: the behavioral branch must not be asked for eps_nats/min_steps.
 

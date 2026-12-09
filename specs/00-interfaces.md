@@ -127,6 +127,8 @@ Required fields. Unknown extra fields are permitted and preserved.
                   "min_steps": "int|null"}
                 | {"metric": "format_validity", "threshold": "float",
                    "k": "int", "n_prompts": "int", "prompt_seed": "int"}
+                | {"metric": "exact_match", "threshold": "float",
+                   "k": "int", "n_prompts": "int", "prompt_seed": "int"}
                 | {"metric": "train_loss", "eps_nats": "float",
                    "k": "int", "min_steps": "int|null"},
     "epochs_total": "int",
@@ -348,7 +350,7 @@ not a contract.
 - **V0.7** `training.stopping` union (2026-07-21, extended 2026-07-26): an
   object without `metric` validates against the val-loss ε/k field set only;
   one with `metric` validates against the branch that value selects
-  (`format_validity` behavioral, `train_loss` full-dose ε/k) and against no
+  (`format_validity` and `exact_match` behavioral, `train_loss` full-dose ε/k) and against no
   other. No branch demands another's fields, and an unlisted `metric` value
   is a validation error.
 - **V0.8** Checkpoint resolution (2026-07-21 flat-layout migration):
