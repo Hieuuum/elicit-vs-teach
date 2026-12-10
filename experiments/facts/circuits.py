@@ -307,65 +307,85 @@ def cmd_reuse(args) -> None:
 
 
 @torch.no_grad()
-def cmd_cmap(args) -> None:
-    tok, parent = load(args.parent, args.device)
-    _, child = load(args.child, args.device)
-    np_, nc = Nodes(parent), Nodes(child)
-    assert np_.n == nc.n
-    P = build_pairs(tok, "qa", args.n_disc, args.n_val)["val"]
-    own = torch.load(OUT / f"{args.child_scores}.pt")["mean"]
-    Wp = np_.lay.attn_out(0)  # noqa: F841 (shape check below)
-    d, H, dh = Wp.weight.shape[0], np_.H, np_.dh
-    dW = [(nc.lay.attn_out(i).weight - np_.lay.attn_out(i).weight).view(d, H, dh) for i in range(np_.L)]
-    rng = np.random.default_rng(SEED)
-    sets: dict[str, np.ndarray] = {"all": np.ones(np_.n, bool)}
-    for k in args.ks:
-        sets[f"child@{k}"] = keep_of(own, k, np_.n)
-        for r in range(args.n_random):
-            s = np.zeros(np_.n, bool)
-            s[rng.choice(np_.n, k, replace=False)] = True
-            sets[f"random{r}@{k}"] = s
-    kl = {k: [] for k in ("parent", *sets)}
-    em = {k: [] for k in ("child", "parent", *sets)}
+def cmap_run(donor, target, nd: Nodes, nt: Nodes, child, nc: Nodes, P: dict, sets: dict, args) -> dict:
+    """Write the DONOR's node outputs at each set into the TARGET (head outputs through the donor's own output
+    projection) and score the patched target against the child: recovery = 1 - KL(child||patched)/KL(child||parent)
+    at the answer position, with the parent as the reference model in every direction."""
+    H, dh = nt.H, nt.dh
+    d = nt.lay.attn_out(0).weight.shape[0]
+    dW = [(nd.lay.attn_out(i).weight - nt.lay.attn_out(i).weight).view(d, H, dh) for i in range(nt.L)]
+    kl = {k: [] for k in sets}
+    em = {k: [] for k in sets}
     for idx in batches(P, args.batch_size):
         cl = torch.tensor([P["clean"][k] for k in idx], device=args.device)
         a = torch.tensor([P["a_clean"][k] for k in idx], device=args.device)
-        lc = run(child, cl, nc, "record")
-        acts = {k: v.detach() for k, v in nc.rec.items()}
-        lpc = torch.log_softmax(lc, -1)
-        def kl_to(lg):
-            return (lpc.exp() * (lpc - torch.log_softmax(lg, -1))).sum(-1).cpu()
-        lpar = run(parent, cl, np_)
-        kl["parent"].append(kl_to(lpar))
-        em["child"].append((lc.argmax(-1) == a).float().cpu())
-        em["parent"].append((lpar.argmax(-1) == a).float().cpu())
+        lpc = torch.log_softmax(run(child, cl, nc), -1)
+        run(donor, cl, nd, "record")
+        acts = {k: v.detach() for k, v in nd.rec.items()}
         for name, s in sets.items():
-            np_.src = acts
-            np_.set_mask(s, args.device)
-            np_.extra = {}
-            for i in range(np_.L):
-                hm = s[np_.head(i, 0): np_.head(i, 0) + H]
+            nt.src = acts
+            nt.set_mask(s, args.device)
+            nt.extra = {}
+            for i in range(nt.L):
+                hm = s[nt.head(i, 0): nt.head(i, 0) + H]
                 if hm.any():
                     z = acts[("a", i)][:, :, hm]
-                    np_.extra[("a", i)] = torch.einsum("bthe,dhe->btd", z, dW[i][:, hm].to(z.dtype))
-            lg = run(parent, cl, np_, "patch")
-            kl[name].append(kl_to(lg))
+                    nt.extra[("a", i)] = torch.einsum("bthe,dhe->btd", z, dW[i][:, hm].to(z.dtype))
+            lg = run(target, cl, nt, "patch")
+            kl[name].append((lpc.exp() * (lpc - torch.log_softmax(lg, -1))).sum(-1).cpu())
             em[name].append((lg.argmax(-1) == a).float().cpu())
-        np_.src, np_.mask, np_.extra = {}, {}, {}
-    mk = {k: float(torch.cat(v).mean()) for k, v in kl.items()}
-    me = {k: float(torch.cat(v).mean()) for k, v in em.items()}
-    rec = {k: 1 - mk[k] / mk["parent"] for k in sets}
-    res = {"kl_child_parent_nats": mk["parent"], "em_child": me["child"], "em_parent": me["parent"],
-           "all": {"recovery": rec["all"], "em": me["all"]}}
+        nt.src, nt.mask, nt.extra = {}, {}, {}
+    return {"kl": {k: float(torch.cat(v).mean()) for k, v in kl.items()},
+            "em": {k: float(torch.cat(v).mean()) for k, v in em.items()}}
+
+
+@torch.no_grad()
+def cmd_cmap(args) -> None:
+    """Three directions, the same child circuit (its top-k nodes) and the same random sets:
+      forward   child -> parent  (the paper's CMAP): recovery near 1 = the child's nodes suffice inside the parent
+      reverse   parent -> child  ("retention"): the child with the PARENT's values at its circuit nodes; near 1 = the
+                parent's versions of those nodes already do the job (reuse); low = the child built them itself.
+                Call teach if retention is below the 5th percentile of random sets of the same size.
+      base      child -> blank base (--base): the forward patch into a model that holds nothing; forward minus base
+                is what the parent itself contributes."""
+    tok, parent = load(args.parent, args.device)
+    _, child = load(args.child, args.device)
+    npar, nc = Nodes(parent), Nodes(child)
+    assert npar.n == nc.n
+    P = build_pairs(tok, "qa", args.n_disc, args.n_val)["val"]
+    own = torch.load(OUT / f"{args.child_scores}.pt")["mean"]
+    rng = np.random.default_rng(SEED)
+    sets: dict[str, np.ndarray] = {"none": np.zeros(npar.n, bool), "all": np.ones(npar.n, bool)}
     for k in args.ks:
-        rr = sorted(rec[f"random{r}@{k}"] for r in range(args.n_random))
-        res[str(k)] = {"recovery": rec[f"child@{k}"], "em": me[f"child@{k}"],
-                       "random_recovery_p5_p50_p95": [rr[int(0.05 * len(rr))], rr[len(rr) // 2], rr[int(0.95 * len(rr)) - 1]] if rr else None}
-        print(f"[circ] cmap {args.tag} k={k}: recovery {rec[f'child@{k}']:.3f} em {me[f'child@{k}']:.3f} "
-              f"(random median {res[str(k)]['random_recovery_p5_p50_p95'][1] if rr else float('nan'):.3f})")
-    print(f"[circ] cmap {args.tag}: all {rec['all']:.3f}, em child {me['child']:.3f} parent {me['parent']:.3f}")
+        sets[f"child@{k}"] = keep_of(own, k, npar.n)
+        for r in range(args.n_random):
+            s = np.zeros(npar.n, bool)
+            s[rng.choice(npar.n, k, replace=False)] = True
+            sets[f"random{r}@{k}"] = s
+    runs = {"forward": cmap_run(child, parent, nc, npar, child, nc, P, sets, args),
+            "reverse": cmap_run(parent, child, npar, nc, child, nc, P, sets, args)}
+    if args.base:
+        _, base = load(args.base, args.device)
+        runs["base"] = cmap_run(child, base, nc, Nodes(base), child, nc, P, sets, args)
+    ref = runs["forward"]["kl"]["none"]          # KL(child || parent): the forward patch with no nodes
+    res = {"kl_child_parent_nats": ref, "em_child": runs["reverse"]["em"]["none"],
+           "em_parent": runs["forward"]["em"]["none"]}
+    for dname, r in runs.items():
+        rec = {k: 1 - v / ref for k, v in r["kl"].items()}
+        out = {"none": rec["none"], "all": rec["all"], "em_none": r["em"]["none"], "em_all": r["em"]["all"]}
+        for k in args.ks:
+            rr = sorted(rec[f"random{i}@{k}"] for i in range(args.n_random))
+            q = [rr[int(0.05 * len(rr))], rr[len(rr) // 2], rr[int(0.95 * len(rr)) - 1]] if rr else None
+            out[str(k)] = {"recovery": rec[f"child@{k}"], "em": r["em"][f"child@{k}"], "random_p5_p50_p95": q}
+            print(f"[circ] cmap {args.tag} {dname:8s} k={k}: {rec[f'child@{k}']:+.3f} em {r['em'][f'child@{k}']:.3f} "
+                  f"(random p5/p50/p95 {q[0]:+.3f}/{q[1]:+.3f}/{q[2]:+.3f})" if q else "")
+        res[dname] = out
+    if "base" in res:
+        res["forward_minus_base"] = {str(k): res["forward"][str(k)]["recovery"] - res["base"][str(k)]["recovery"]
+                                     for k in args.ks}
+        print(f"[circ] cmap {args.tag} forward - base: " + json.dumps({k: round(v, 3) for k, v in res["forward_minus_base"].items()}))
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / f"cmap_{args.tag}.json").write_text(json.dumps(res, indent=2))
+    (OUT / f"cmap3_{args.tag}.json").write_text(json.dumps(res, indent=2))
 
 
 def main() -> int:
@@ -378,6 +398,7 @@ def main() -> int:
     ap.add_argument("--task", choices=("qa", "recall"), default="qa")
     ap.add_argument("--own", help="reuse: the child's score file stem")
     ap.add_argument("--child-scores", help="cmap: the child's score file stem")
+    ap.add_argument("--base", default=None, help="cmap: also patch the child's nodes into this blank base")
     ap.add_argument("--circuit", nargs="*", default=[], metavar="LABEL=STEM")
     ap.add_argument("--scores", nargs="*", default=[], metavar="LABEL=STEM")
     ap.add_argument("--pairs", nargs="*", default=[], metavar="A:B")

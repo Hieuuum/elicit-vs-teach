@@ -8931,3 +8931,20 @@ on the 1,024 val problems: elicited child 0.971, taught child 0.957. Teammate's 
   positive and above the random p95 at every k (0.16 / 0.48 / 0.79 / 0.96 vs 0.06 / 0.16 / 0.18 / 0.34), so
   Definition cmap's call rule reads both routes elicit on this task; the appendix says so and rests the facts
   call on functional reuse and overlap.
+
+### 2026-12-10 — facts CMAP: diagnosis and a reverse-direction fix (pre-registered, not yet run)
+
+- Owner: the link gap is a read of the model BEFORE fine-tuning, so the children's link-gap rows are dropped from
+  the appendix. Asked whether CMAP can be fixed.
+- Diagnosis: the taught child stores what it learned in a few early MLPs (the same nodes as the elicited child's
+  circuit; children's circuits overlap 0.51-0.67) and the teach parent already has Pythia's QA readout, so writing
+  those nodes into the teach parent hands it the facts. Forward CMAP tests "the child's nodes suffice inside the
+  parent", true of any localized change the parent can read, not only of reuse.
+- Fix candidate (circuits.py cmap, now three directions, cmap3_<tag>.json): REVERSE = the child with the PARENT's
+  values at the child's top-k nodes; same formula 1 - KL(child||patched)/KL(child||parent); random sets of the
+  same size as control. Call teach if reverse recovery is below the random 5th percentile, else elicit.
+  Also BASE = the forward patch into the blank Pythia base; forward - base = what the parent contributes.
+- Pre-registered (k = 10/20/40/80): reverse, elicit route >= random p5 at every k; teach route < random p5 at
+  every k. Forward - base: elicit > teach at every k. If reverse fails either half it is not adopted.
+- If adopted, the arithmetic table needs the same reverse read (edge level: patched_forward on the child with the
+  parent's node outputs on the child's circuit edges) before the main-text definition changes.
