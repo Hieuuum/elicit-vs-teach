@@ -32,8 +32,11 @@ SEED = 316
 
 def read_em(model, tok, dev):
     out = {}
-    for name in ("sym_eval", "word_eval"):
-        df = data(name)
+    for name in ("sym_eval", "word_eval", "chain_eval"):
+        try:
+            df = data(name)
+        except FileNotFoundError:            # sorting has no chain surface
+            continue
         out[f"em_{name}"] = sum(answer_scores(model, tok, df["prompt"].tolist(), df["answer"].tolist(), dev)["em"]) / len(df)
     df = data("word_eval").iloc[:512]
     out["format_valid_word"] = format_valid(greedy(model, tok, df["prompt"].tolist(), 2 * int(df["L"].max()) + 2, dev),

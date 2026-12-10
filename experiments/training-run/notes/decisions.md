@@ -9032,3 +9032,24 @@ on the 1,024 val problems: elicited child 0.971, taught child 0.957. Teammate's 
 - Pre-registered (perm): the sorting expectations, plus: the taught child needs >= 3x the examples of the elicited
   child to the stop (the arithmetic pair: ~9x). If the install fails GATE E (symbol EM < 0.90 within 40K steps),
   the task is too hard for 410M and is revised before any children.
+
+### 2026-12-11 — perm v1 result; fix: a stronger bridge + an independent link gate (pre-registered)
+
+- perm v1 (owner's log): GATE E pass (symbol 1.00, word 0.0005), GATE T pass. Children: elicit stop at 275 steps,
+  taught at 300 (pre-registered >= 3x: FAILED). Link gap on the elicit parent 0.504 [0.463, 0.545] -> teach,
+  preference -0.02 (pre-registered elicit: FAILED); base 0.499 and teach parent 0.506 teach.
+  Circuits separate cleanly: overlap with the parent's symbol circuit 0.82 / 0.90 / 0.82 / 0.65 (base 0.00-0.11,
+  margin +0.82 / +0.82 / +0.71 / +0.54) vs teach 0.00-0.19 (base 0.00-0.10, margin 0.00-0.11); functional reuse
+  share elicit 0.97 / 1.04 / 0.86 / 0.93, teach 0.00 at all k; base circuit 0.00 on both. Forward CMAP >= 0.85 on
+  both routes (both above random p95 -> both elicit by Definition cmap's rule, as on facts). Fact-cost table not
+  printed (summarize.py looked for sort-* runs; fixed).
+- Diagnosis: the 20K-row bridge left the word question unlinked to the held skill (no preference, link gap 1/2),
+  so the elicited child had to learn the link (~150 steps) while the taught child learned the algorithm (~200);
+  pretrained 410M makes both cheap. The parent was "held, not linked"; arithmetic's bridged parent was linked
+  (preference +2.1, link gap 0.706) yet answered 0 on words.
+- Fix (perm v2): bridge 100K answer-free translations (1:1 symbol replay). New GATE E2, independent of the link
+  gap and preference: the bridged parent solves >= 0.5 of the chain surface (word question + "In symbols: # p @ q
+  =", the arithmetic bridge-surface analogue), while still <= 0.02 on the bare word question. Same pre-registered
+  expectations as v1 (incl. >= 3x learning-speed ratio, elicit-parent link gap elicit).
+- If v2 passes E2 but the ratio stays < 3x: a pretrained 410M learns these algorithms too cheaply for a cost
+  contrast; next step is a GPT-NeoX base pretrained from scratch on TinyStories (the arithmetic recipe).

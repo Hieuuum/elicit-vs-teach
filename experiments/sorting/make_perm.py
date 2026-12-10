@@ -6,7 +6,9 @@ read q's letter, find its vorn rank, take p's letter at that rank. Two chained l
 5040^2 = 25.4M items, every pool disjoint from every other by (p, q).
   sym   "# p1 ... p7 @ q1 ... q7 ="                                    -> " r1 ... r7"
   word  "Combine the vorn arrangements p1, ..., p7 and q1, ..., q7.\\nAnswer:" -> " r1, ..., r7"
-  bridge (answer-free) the word question + "\\nIn symbols: # p1 ... p7 @ q1 ... q7"
+  bridge (answer-free) the word question + "\\nIn symbols: # p1 ... p7 @ q1 ... q7"; 100K rows (2026-12-11:
+         20K left the word question unlinked to the skill), 1:1 with replayed symbol rows
+  chain_eval  the bridge row + " =" -> the symbol answer, on word_eval items (GATE E2: the link exists)
 Controls (fmt_train answers, word_eval_rot, child_train_rot): the same seven letters in a random wrong order.
 """
 
@@ -77,7 +79,7 @@ def frame(rows, items):
     return df
 
 
-SIZES = {"sym_train": 500_000, "sym_check": 1_024, "sym_eval": 2_048, "bridge": 20_000, "fmt_train": 21_544,
+SIZES = {"sym_train": 500_000, "sym_check": 1_024, "sym_eval": 2_048, "bridge": 100_000, "fmt_train": 21_544,
          "child_train": 1_000_000, "child_check": 1_040, "word_eval": 2_048}
 
 
@@ -96,6 +98,10 @@ def main() -> int:
     f["fmt_train"] = frame([word_row(p, q, order, wrong(p, q, order, wr)) for p, q in pool["fmt_train"]], pool["fmt_train"])
     for k in ("child_train", "child_check", "word_eval"):
         f[k] = frame([word_row(p, q, order) for p, q in pool[k]], pool[k])
+    # the chain surface (GATE E2): the word question, its symbol restatement, then the symbol answer. Shows that the
+    # parent links the word question to the skill; never trained on (word_eval items).
+    f["chain_eval"] = frame([{"prompt": bridge_row(p, q)["prompt"] + " =", "answer": sym_row(p, q, order)["answer"],
+                              "loss_on": "answer"} for p, q in pool["word_eval"]], pool["word_eval"])
     f["word_eval_rot"] = frame([word_row(p, q, order, wrong(p, q, order, wr)) for p, q in pool["word_eval"]], pool["word_eval"])
     head = pool["child_train"][:100_000]
     f["child_train_rot"] = frame([word_row(p, q, order, wrong(p, q, order, wr)) for p, q in head], head)
