@@ -8948,3 +8948,21 @@ on the 1,024 val problems: elicited child 0.971, taught child 0.957. Teammate's 
   every k. Forward - base: elicit > teach at every k. If reverse fails either half it is not adopted.
 - If adopted, the arithmetic table needs the same reverse read (edge level: patched_forward on the child with the
   parent's node outputs on the child's circuit edges) before the main-text definition changes.
+
+### 2026-12-10 — facts reverse CMAP: result; the rule fixed before the arithmetic test
+
+- Facts, reverse (child with the parent's values at the child's top-k nodes), k = 10/20/40/80: elicit 0.92 / 0.89 /
+  0.74 / 0.27, teach 0.01 / 0.04 / 0.03 / 0.02. Random-set p5: elicit 0.98 / 0.97 / 0.96 / 0.94, teach 0.95 /
+  0.76 / 0.83 / 0.49. Forward - base: elicit 2.02 / 1.08 / 0.19 / 0.09, teach 1.61 / 1.57 / 0.87 / 0.16.
+- Pre-registered rule (above): FAILED on its elicit half (elicit retention below the random p5 at every k: any
+  random node set is near-harmless, so the random comparison tests only that the circuit matters). Teach half
+  passed. Forward - base: FAILED (elicit > teach only at k = 10). Neither adopted as pre-registered.
+- Owner: fix the rule. NEW RULE, fixed now, before any arithmetic reverse read exists: reverse CMAP calls ELICIT
+  iff retention > 1/2 at every pre-registered size up to 10% of circuit units (arithmetic: 0.2 / 1 / 5% of edges;
+  facts: 10 / 20 / 40 of 408 nodes), else TEACH. Random sets are reported, not used in the call. The 1/2 threshold
+  mirrors functional reuse. Facts satisfy it, but the rule was chosen after seeing facts, so facts is not
+  evidence for it.
+- Pre-registered test: arithmetic rebuilt pair, edge level, child_nologits sets (run_reverse_cmap.sh ->
+  results/circuits_rebuilt/reverse_cmap/{elicit,teach}.json). Prediction: elicit route retention > 1/2 at
+  0.2 / 1 / 5%; teach route <= 1/2 at at least one of them (the rule then calls teach). Adopt reverse CMAP in the
+  main text only if both hold; otherwise report it in the appendix as a description of the facts task, no call.
