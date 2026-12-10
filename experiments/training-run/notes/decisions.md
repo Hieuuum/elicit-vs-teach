@@ -8887,3 +8887,19 @@ All-items variant: TS base 0.521 now [0.480, 0.563] TEACH (was elicit, the old "
   score jobs failed on GPU 1 within seconds — the patched script now uses only the job's visible GPUs).
   `run_toy_matched.sh` skipped the patching and split-half compare because `tee` had left "done" files from the
   earlier failed run; stale done files holding a traceback are now redone.
+
+### 2026-12-10 — rebuilt matched pair: children's reads (cluster log pasted by the owner)
+
+Old values (paper Table "internal state", old pair) in brackets.
+- Lens, digit-matched distractor: elicited child settles at L14, first J-lens logit-diff > 1 at L9; taught child
+  settles at L15, first logit-diff > 1 at L6 [settle 14 / 15].
+- Per-prompt patching of the child's top-32 nodes into the frozen parent: exact match elicit 0.090 (format 0.27),
+  teach 0.008 (format 1.00 -> 0.42: patching breaks the parent's format); unpatched and random-32 0.000 on both
+  [0.121 / 0.016].
+- What fine-tuning changed (resid_shift, final layer, task prompts): PC1 share elicit 0.058, teach 0.266
+  [0.056 / 0.567]; content-removed 0.061 / 0.284. Energy-weighted over layers 0.155 / 0.383. Generic (TinyStories)
+  NLL change: elicit +0.98, teach +4.23 nats/token. Direction holds; the taught child's change is less
+  one-directional than the old taught child's.
+- Circuit table (main's run_box_hard_acc.sh, patched): all six score sets, overlap, CMAP and functional reuse
+  completed; children EM on the circuit val set 0.971 / 0.957. The report step exits 1 only because the dropped
+  reproduction gate leaves repro.json "missing"; report.md is written.
