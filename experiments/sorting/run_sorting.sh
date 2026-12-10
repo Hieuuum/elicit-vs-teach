@@ -26,7 +26,13 @@ done
 [[ -n ${CONDA_PREFIX:-} && -e $CONDA_PREFIX/lib/libstdc++.so.6 ]] && export LD_LIBRARY_PATH=$CONDA_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
 BASE=${BASE:-EleutherAI/pythia-410m-deduped}
 TOY=${EVT_TOY:-sorting}; export EVT_TOY=$TOY     # sorting (make_sort.py) or perm (make_perm.py, 2026-12-11)
-case $TOY in perm) P=perm; GEN=make_perm.py ;; perm3) P=perm3; GEN=make_perm3.py ;; *) P=sort; GEN=make_sort.py ;; esac
+case $TOY in
+  perm) P=perm; GEN=make_perm.py ;;
+  perm3) P=perm3; GEN="make_perm3.py --k 3 --letters 10 --toy perm3" ;;            # failed: not learnable (2026-12-11)
+  perm3x7) P=perm3x7; GEN="make_perm3.py --k 3 --letters 7 --toy perm3x7" ;;       # primary, 2026-12-11
+  perm2x10) P=perm2x10; GEN="make_perm3.py --k 2 --letters 10 --toy perm2x10" ;;   # backup, 2026-12-11
+  *) P=sort; GEN=make_sort.py ;;
+esac
 # perm3 (option A, 2026-12-11): no bridge; the install model is the elicit parent (gates below)
 RES=results/$TOY
 LR=${LR:-3e-5}
@@ -44,7 +50,7 @@ want data && { [[ -f $GEODE_STORE/$TOY/data/meta.json ]] || python3 $GEN || exit
 if want install; then
   $T --run-id $P-install --init "$BASE" --data sym_train --check sym_check --stop em --check-every 100 --max-steps 40000 || exit 1
 fi
-if want bridge && [[ $TOY == perm3 ]]; then
+if want bridge && [[ $TOY == perm3* || $TOY == perm2x10 ]]; then
   mkdir -p $RES
   for t in install:$P-install base:$BASE; do
     [[ -f $RES/${t%%:*}.json ]] || $R --model "${t#*:}" --tag "${t%%:*}" --reads em || exit 1

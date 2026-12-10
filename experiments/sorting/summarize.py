@@ -10,7 +10,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from common import store  # noqa: E402
 
-P = {"perm": "perm", "perm3": "perm3"}.get(__import__("os").environ.get("EVT_TOY", "sorting"), "sort")
+P = {"sorting": "sort"}.get(__import__("os").environ.get("EVT_TOY", "sorting"), __import__("os").environ.get("EVT_TOY", "sorting"))
 
 R = HERE / "results" / __import__("os").environ.get("EVT_TOY", "sorting")
 

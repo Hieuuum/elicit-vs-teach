@@ -9081,3 +9081,19 @@ on the 1,024 val problems: elicited child 0.971, taught child 0.957. Teammate's 
   (3) Link gap / preference on the elicit parent: the paper's claim predicts elicit; without a bridge the word
   question may not reach the skill (perm v1: 0.504), so a teach read here with (1) passing is reported as a miss
   of the link gap, not explained away. Teach parent and base: teach.
+
+### 2026-12-11 — perm3 (3 x 10) not learnable; two calibrated runs in parallel (pre-registered)
+
+- perm3 (owner's log, stopped at step 9,500 of 40,000): symbol-form install loss flat at 1.38 nats/token from
+  step ~300 on, EM 0.000. ln(10!)/10 = 1.51 per letter, ~1.37 averaged with the EOS token: it learned "output the
+  ten letters in some order" and none of the composition. GATE E cannot pass. Owner stopped it.
+- Cost logic: install (elicit parent) and the taught child both pay the ALGORITHM; the elicited child pays only
+  the LINK (word question -> held skill; ~150 steps on perm v1). 2 x 7: algorithm ~200 steps (no gap);
+  3 x 10: not learnable. The ratio exists only in between.
+- Owner: run option 1 (3 x 7) plus a backup, in parallel. Backup chosen to bracket the other axis of the same
+  task rather than an uncalibrated new idea: 2 x 10. make_perm3.py --k/--letters/--toy;
+  EVT_TOY=perm3x7 (letters bdfgkmp, vorn order dkgmfpb) and EVT_TOY=perm2x10 (bdfgkmprtw, frgkdtpmwb).
+- Pre-registered, per run, exactly the perm3 rules: GATE E (symbol >= 0.90 within 40K steps, word <= 0.02,
+  chain >= 0.3), GATE T; primary = taught child needs >= 3x the elicited child's examples to the stop. A run
+  that passes the primary is the second controlled task; if both pass, the one with the larger ratio (decided
+  on the ratio alone, before any other read is looked at). If neither passes: option C.

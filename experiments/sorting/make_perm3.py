@@ -23,8 +23,8 @@ from pathlib import Path
 import pandas as pd
 
 SEED = 316
-POOL = "bdfgkmprtw"
-K = 3
+POOL = "bdfgkmprtw"   # overridden by --letters (first N of these)
+K = 3                 # overridden by --k
 
 
 def vorn(seed: int = SEED) -> str:
@@ -94,8 +94,13 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", type=Path, default=None)
     ap.add_argument("--scale", type=float, default=1.0)
+    ap.add_argument("--k", type=int, default=3, help="number of arrangements composed")
+    ap.add_argument("--letters", type=int, default=10, help="letters per arrangement (first N of bdfgkmprtw)")
+    ap.add_argument("--toy", default="perm3", help="store / results name")
     a = ap.parse_args()
-    out = a.out or Path(os.environ.get("GEODE_STORE", "geode-store")) / "perm3" / "data"
+    global POOL, K
+    POOL, K = "bdfgkmprtw"[: a.letters], a.k
+    out = a.out or Path(os.environ.get("GEODE_STORE", "geode-store")) / a.toy / "data"
     order, rng, wr, used = vorn(), random.Random(SEED + 1), random.Random(SEED + 2), set()
     pool = {k: draw(max(64, int(v * a.scale)), rng, used) for k, v in SIZES.items()}
     f = {k: frame([sym_row(x, order) for x in pool[k]], pool[k]) for k in ("sym_train", "sym_check", "sym_eval")}
@@ -109,7 +114,7 @@ def main() -> int:
     head = pool["child_train"][:100_000]
     f["child_train_rot"] = frame([word_row(x, order, wrong(x, order, wr)) for x in head], head)
     out.mkdir(parents=True, exist_ok=True)
-    meta = {"task": "perm3", "seed": SEED, "letters": POOL, "arity": K, "vorn_order": order, "files": {}}
+    meta = {"task": a.toy, "seed": SEED, "letters": POOL, "arity": K, "vorn_order": order, "files": {}}
     for k, df in f.items():
         p = out / f"{k}.parquet"
         df.to_parquet(p, index=False)
@@ -119,7 +124,7 @@ def main() -> int:
         for y in keys:
             assert x == y or not (keys[x] & keys[y]), f"{x} and {y} share items"
     (out / "meta.json").write_text(json.dumps(meta, indent=2))
-    print(f"[perm3] vorn order {order}; wrote {out}: " + ", ".join(f"{k} {v['rows']}" for k, v in meta["files"].items()))
+    print(f"[{a.toy}] k={K} letters={POOL} vorn order {order}; wrote {out}: " + ", ".join(f"{k} {v['rows']}" for k, v in meta["files"].items()))
     return 0
 
 
