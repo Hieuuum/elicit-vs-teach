@@ -57,7 +57,7 @@ def main() -> int:
     ap.add_argument("--epochs", type=float, default=None)
     ap.add_argument("--lr", type=float, default=2e-5)
     ap.add_argument("--batch-size", type=int, default=128)
-    ap.add_argument("--max-len", type=int, default=96)
+    ap.add_argument("--max-len", type=int, default=128)
     ap.add_argument("--seed", type=int, default=316)
     ap.add_argument("--device", default="cpu")
     ap.add_argument("--no-save", action="store_true")

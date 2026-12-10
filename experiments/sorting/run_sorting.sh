@@ -26,8 +26,8 @@ done
 [[ -n ${CONDA_PREFIX:-} && -e $CONDA_PREFIX/lib/libstdc++.so.6 ]] && export LD_LIBRARY_PATH=$CONDA_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
 BASE=${BASE:-EleutherAI/pythia-410m-deduped}
 TOY=${EVT_TOY:-sorting}; export EVT_TOY=$TOY     # sorting (make_sort.py) or perm (make_perm.py, 2026-12-11)
-P=$([[ $TOY == perm ]] && echo perm || echo sort)   # run-id prefix
-GEN=$([[ $TOY == perm ]] && echo make_perm.py || echo make_sort.py)
+case $TOY in perm) P=perm; GEN=make_perm.py ;; perm3) P=perm3; GEN=make_perm3.py ;; *) P=sort; GEN=make_sort.py ;; esac
+# perm3 (option A, 2026-12-11): no bridge; the install model is the elicit parent (gates below)
 RES=results/$TOY
 LR=${LR:-3e-5}
 want() { [[ " $STAGES " == *" $1 "* ]]; }
@@ -44,7 +44,16 @@ want data && { [[ -f $GEODE_STORE/$TOY/data/meta.json ]] || python3 $GEN || exit
 if want install; then
   $T --run-id $P-install --init "$BASE" --data sym_train --check sym_check --stop em --check-every 100 --max-steps 40000 || exit 1
 fi
-if want bridge; then
+if want bridge && [[ $TOY == perm3 ]]; then
+  mkdir -p $RES
+  for t in install:$P-install base:$BASE; do
+    [[ -f $RES/${t%%:*}.json ]] || $R --model "${t#*:}" --tag "${t%%:*}" --reads em || exit 1
+  done
+  is=$(em install em_sym_eval); iw=$(em install em_word_eval); ic=$(em install em_chain_eval)
+  say "elicit parent (install, no bridge): sym $is word $iw chain $ic | base word $(em base em_word_eval)"
+  ok "$is >= 0.90 and $iw <= 0.02 and $ic >= 0.3" || { say "GATE E FAIL: need sym >= 0.90, word <= 0.02, chain >= 0.3"; exit 1; }
+  echo $P-install > $EP_FILE; say "GATE E PASS: elicit parent = $P-install"
+elif want bridge; then
   $T --run-id $P-bridge --init $P-install --data bridge_mix --stop none --epochs 1 || exit 1
   mkdir -p $RES
   for t in install:$P-install bridge:$P-bridge base:$BASE; do

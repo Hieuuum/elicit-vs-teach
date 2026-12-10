@@ -9064,3 +9064,20 @@ on the 1,024 val problems: elicited child 0.971, taught child 0.957. Teammate's 
   directions (arithmetic: 2,048 pairs x 2 ops x 2 directions), 1:1 with replayed symbol rows. Chain surface now
   "Rewrite in symbols: <words>\n# p @ q =" -> answer. GATE E2 threshold set to >= 0.3 before the run, from
   arithmetic's own bridge-mix target (chain EM ~0.35, ts1b_op_bridge_mix.yaml). Other expectations unchanged.
+
+### 2026-12-11 — perm v3: E2 failed again; owner chose option A (perm3: no bridge, harder algorithm)
+
+- v3 (owner's log): install alone: symbol 1.00, word 0.00, chain (rewrite + symbol form) 0.84. After the
+  arithmetic-style rewrite bridge: chain 0.006 -> GATE E2 FAIL. Every bridge tried destroys the path from the word
+  question to the held skill instead of building one.
+- Options given: A no bridge + harder algorithm (cheap); B pretrain GPT-NeoX on TinyStories from scratch; C keep
+  arithmetic as the only controlled task. Recommended A, then C if A fails. Owner: A.
+- perm3 (make_perm3.py, EVT_TOY=perm3): three arrangements of ten letters (bdfgkmprtw; vorn order frgkdtpmwb),
+  r[i] = p[rank(q[rank(s[i])])], three chained lookups. Elicit parent = the install model, no bridge.
+  GATE E: symbol EM >= 0.90, word EM <= 0.02, chain >= 0.3. GATE T as before.
+- Pre-registered: (1) primary — the taught child needs >= 3x the examples of the elicited child to the stop
+  (checks every 25 steps, 512 items); if < 3x, option C (no second controlled task in the paper). (2) Circuits as
+  in perm v1: functional reuse > 1/2 elicit, < 1/2 teach; overlap margin over the base > 0 elicit, ~0 teach.
+  (3) Link gap / preference on the elicit parent: the paper's claim predicts elicit; without a bridge the word
+  question may not reach the skill (perm v1: 0.504), so a teach read here with (1) passing is reported as a miss
+  of the link gap, not explained away. Teach parent and base: teach.
