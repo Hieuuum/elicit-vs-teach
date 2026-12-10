@@ -10,7 +10,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from common import store  # noqa: E402
 
-R = HERE / "results"
+R = HERE / "results" / __import__("os").environ.get("EVT_TOY", "sorting")
 
 
 def j(p):

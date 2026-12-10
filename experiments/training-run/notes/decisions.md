@@ -9013,3 +9013,22 @@ on the 1,024 val problems: elicited child 0.971, taught child 0.957. Teammate's 
   the elicit route (parent's symbol circuit) and < 1/2 on the teach route; overlap margin over the base > 0 on
   elicit, ~0 on teach; forward CMAP above the random p95 on elicit. Teach-route CMAP: no prediction (it failed
   to separate on facts); reported under Definition cmap's rule.
+
+### 2026-12-11 — sorting result: too easy, does not separate; replaced by permutation composition
+
+- Sorting run (owner's cluster log, 2026-12-10): GATE E pass (bridge model symbol 1.00, word 0.00), GATE T pass
+  (well-formed 1.00, word 0.00). Link gap on the parents: elicit 0.706 [0.663, 0.748] elicit; base 0.524 teach;
+  teach parent 0.358 [0.317, 0.400] teach (below 1/2: it was trained on random orders and prefers them).
+  But: both children at EM 0.98-1.00 at the first check (250 steps, 32K examples); functional reuse of the parent's
+  circuit 0.92-1.00 (elicit) AND 0.87-0.94 (teach); the blank base's circuit does 0.46-0.90 of both children's
+  work; forward CMAP >= 0.96 on both routes; fact cost ~+0.7 nats/token for every model at 100K.
+- Diagnosis: pretrained Pythia already copies and reorders tokens; vorn sorting adds only a 26-entry rank table,
+  so teaching it is storing 26 facts on existing machinery (the facts task's problem in another form). Arithmetic
+  separates because the ALGORITHM is what the taught child must build. Sorting results are not used in the paper.
+- Owner: "whatever you recommend" -> permutation composition (make_perm.py, EVT_TOY=perm): 7 letters, an invented
+  reference order (seed 316: dmkrftb); item = two arrangements p, q; answer r[i] = p[rank(q[i])]. Two chained
+  lookups through an invented order; 25.4M items; same pools, surfaces, bridge, gates and order-only controls
+  as sorting. Children's checks every 25 steps (512 items) so learning speed is measurable.
+- Pre-registered (perm): the sorting expectations, plus: the taught child needs >= 3x the examples of the elicited
+  child to the stop (the arithmetic pair: ~9x). If the install fails GATE E (symbol EM < 0.90 within 40K steps),
+  the task is too hard for 410M and is revised before any children.

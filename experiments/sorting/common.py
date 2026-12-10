@@ -13,7 +13,8 @@ BASE = "EleutherAI/pythia-410m-deduped"
 
 
 def store() -> Path:
-    return Path(os.environ.get("GEODE_STORE", "geode-store")) / "sorting"
+    """$GEODE_STORE/<toy>, toy = $EVT_TOY ("sorting" or "perm")."""
+    return Path(os.environ.get("GEODE_STORE", "geode-store")) / os.environ.get("EVT_TOY", "sorting")
 
 
 def data(name: str) -> pd.DataFrame:

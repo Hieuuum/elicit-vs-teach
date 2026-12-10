@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -25,7 +26,7 @@ from common import answer_scores, data, format_valid, greedy, load
 from geode.adapt import layout
 from geode.edl.pairing import control_read, make_pairs, pairing_read
 
-OUT = HERE / "results"
+OUT = HERE / "results" / os.environ.get("EVT_TOY", "sorting")
 SEED = 316
 
 
@@ -104,7 +105,7 @@ def main() -> int:
     if a.device != "cpu" and not a.confirm_cost:
         raise SystemExit("[sort] GPU read: pass --confirm-cost")
     tok, model = load(a.model, a.device)
-    OUT.mkdir(exist_ok=True)
+    OUT.mkdir(parents=True, exist_ok=True)
     f = OUT / f"{a.tag}.json"
     res = json.loads(f.read_text()) if f.is_file() else {}
     res.update({"model": a.model, "tag": a.tag})

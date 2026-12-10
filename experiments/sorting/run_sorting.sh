@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Sorting toy task (decisions.md 2026-12-10): letters sorted by an invented "vorn" order, on pretrained Pythia-410M
+# Toy tasks on pretrained Pythia-410M (decisions.md 2026-12-10/11): EVT_TOY=sorting (letters sorted by an invented
+# "vorn" order) or EVT_TOY=perm (composing two arrangements of 7 letters through an invented order).
+# Sorting turned out too easy (both children at 1.0 by 250 steps); perm is the current task
 # (GPT-NeoX). The arithmetic recipe with a different skill and architecture:
 #   data      pools disjoint by letter set (make_sort.py)                                               CPU
 #   install   base + the symbol form "# q d m ... =" until exact match >= 0.95 (3 checks)        ~0.5-2 GPU-h
@@ -23,60 +25,64 @@ done
 : "${GEODE_STORE:?export GEODE_STORE first}"
 [[ -n ${CONDA_PREFIX:-} && -e $CONDA_PREFIX/lib/libstdc++.so.6 ]] && export LD_LIBRARY_PATH=$CONDA_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
 BASE=${BASE:-EleutherAI/pythia-410m-deduped}
+TOY=${EVT_TOY:-sorting}; export EVT_TOY=$TOY     # sorting (make_sort.py) or perm (make_perm.py, 2026-12-11)
+P=$([[ $TOY == perm ]] && echo perm || echo sort)   # run-id prefix
+GEN=$([[ $TOY == perm ]] && echo make_perm.py || echo make_sort.py)
+RES=results/$TOY
 LR=${LR:-3e-5}
 want() { [[ " $STAGES " == *" $1 "* ]]; }
 say() { echo "[sort] $(date +%H:%M:%S) $*"; }
 T="python3 train.py --device $DEV --confirm-cost --lr $LR"
 R="python3 reads.py --device $DEV --confirm-cost"
 C="python3 circuits_sort.py --device $DEV --confirm-cost"
-em() { python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['em'][sys.argv[2]])" "results/$1.json" "$2"; }
+em() { python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['em'][sys.argv[2]])" "$RES/$1.json" "$2"; }
 ok() { python3 -c "import sys; sys.exit(0 if eval(sys.argv[1]) else 1)" "$1"; }
-EP_FILE=results/elicit_parent.txt
+EP_FILE=$RES/elicit_parent.txt
 
-want data && { [[ -f $GEODE_STORE/sorting/data/meta.json ]] || python3 make_sort.py || exit 1; }
+want data && { [[ -f $GEODE_STORE/$TOY/data/meta.json ]] || python3 $GEN || exit 1; }
 
 if want install; then
-  $T --run-id sort-install --init "$BASE" --data sym_train --check sym_check --stop em --check-every 250 --max-steps 40000 || exit 1
+  $T --run-id $P-install --init "$BASE" --data sym_train --check sym_check --stop em --check-every 100 --max-steps 40000 || exit 1
 fi
 if want bridge; then
-  $T --run-id sort-bridge --init sort-install --data bridge_mix --stop none --epochs 1 || exit 1
-  mkdir -p results
-  for t in install:sort-install bridge:sort-bridge base:$BASE; do
-    [[ -f results/${t%%:*}.json ]] || $R --model "${t#*:}" --tag "${t%%:*}" --reads em || exit 1
+  $T --run-id $P-bridge --init $P-install --data bridge_mix --stop none --epochs 1 || exit 1
+  mkdir -p $RES
+  for t in install:$P-install bridge:$P-bridge base:$BASE; do
+    [[ -f $RES/${t%%:*}.json ]] || $R --model "${t#*:}" --tag "${t%%:*}" --reads em || exit 1
   done
   bs=$(em bridge em_sym_eval); bw=$(em bridge em_word_eval); is=$(em install em_sym_eval); iw=$(em install em_word_eval)
   say "elicit candidates: bridge sym $bs word $bw | install sym $is word $iw | base word $(em base em_word_eval)"
-  if ok "$bs >= 0.90 and $bw <= 0.02"; then echo sort-bridge > $EP_FILE; say "GATE E PASS: elicit parent = sort-bridge"
+  if ok "$bs >= 0.90 and $bw <= 0.02"; then echo $P-bridge > $EP_FILE; say "GATE E PASS: elicit parent = $P-bridge"
   elif ok "$bs >= 0.90 and $bw > 0.02 and $is >= 0.90 and $iw <= 0.02"; then
-    echo sort-install > $EP_FILE; say "GATE E: the bridge unlocked the word form ($bw); elicit parent = sort-install (no bridge)"
+    echo $P-install > $EP_FILE; say "GATE E: the bridge unlocked the word form ($bw); elicit parent = $P-install (no bridge)"
   else say "GATE E FAIL: no candidate holds the skill and stays at <= 0.02 on the word form; revise before children"; exit 1; fi
 fi
-EP=$(cat $EP_FILE 2>/dev/null || echo sort-bridge)
+EP=$(cat $EP_FILE 2>/dev/null || echo $P-bridge)
 
 if want teach; then
-  $T --run-id sort-teach-parent --init "$BASE" --data fmt_train --check child_check --stop format --stop-at 0.90 --check-every 10 --max-steps 3000 || exit 1
-  [[ -f results/teach_parent.json ]] || $R --model sort-teach-parent --tag teach_parent --reads em || exit 1
+  $T --run-id $P-teach-parent --init "$BASE" --data fmt_train --check child_check --stop format --stop-at 0.90 --check-every 10 --max-steps 3000 || exit 1
+  [[ -f $RES/teach_parent.json ]] || $R --model $P-teach-parent --tag teach_parent --reads em || exit 1
   tw=$(em teach_parent em_word_eval)
   ok "$tw <= 0.02" || { say "GATE T FAIL: teach parent word EM $tw > 0.02"; exit 1; }
-  say "GATE T PASS: teach parent word EM $tw, well-formed $(python3 -c "import json; print(json.load(open('results/teach_parent.json'))['em']['format_valid_word'])")"
+  say "GATE T PASS: teach parent word EM $tw, well-formed $(python3 -c "import json; print(json.load(open('$RES/teach_parent.json'))['em']['format_valid_word'])")"
 fi
 
 if want children; then
-  $T --run-id sort-elicit-child --init "$EP" --data child_train --check child_check --stop em --check-every 250 --max-steps 60000 || exit 1
-  $T --run-id sort-teach-child --init sort-teach-parent --data child_train --check child_check --stop em --check-every 250 --max-steps 60000 || exit 1
+  $T --run-id $P-elicit-child --init "$EP" --data child_train --check child_check --stop em --check-every 25 --check-n 512 --max-steps 60000 || exit 1
+  $T --run-id $P-teach-child --init $P-teach-parent --data child_train --check child_check --stop em --check-every 25 --check-n 512 --max-steps 60000 || exit 1
 fi
 
 if want reads; then
-  for t in base:$BASE elicit_parent:$EP teach_parent:sort-teach-parent elicit_child:sort-elicit-child teach_child:sort-teach-child; do
+  for t in base:$BASE elicit_parent:$EP teach_parent:$P-teach-parent elicit_child:$P-elicit-child teach_child:$P-teach-child; do
     $R --model "${t#*:}" --tag "${t%%:*}" --reads em linkgap lens || say "FAILED reads ${t%%:*}"
   done
 fi
 
 if want online; then
-  for t in base:$BASE elicit_parent:$EP teach_parent:sort-teach-parent; do
+  for t in base:$BASE elicit_parent:$EP teach_parent:$P-teach-parent; do
     for n in 1000 4642 21544 100000; do
       for s in true:child_train rot:child_train_rot; do
-        $T --run-id sort-online-${t%%:*}-${s%%:*}-n$n --init "${t#*:}" --data "${s#*:}" --n $n --stop none --epochs 1 \
+        $T --run-id $P-online-${t%%:*}-${s%%:*}-n$n --init "${t#*:}" --data "${s#*:}" --n $n --stop none --epochs 1 \
           --batch-size 32 --no-save || say "FAILED online ${t%%:*} ${s%%:*} $n"
       done
     done
@@ -84,15 +90,15 @@ if want online; then
 fi
 
 if want circuits; then
-  sc() { [[ -f results/circ/$2_$3.pt ]] || $C score --model "$1" --tag "$2" --task "$3" || say "FAILED score $2 $3"; }
-  sc "$BASE" base qa; sc "$EP" ep qa; sc "$EP" ep recall; sc sort-teach-parent tp qa
-  sc sort-elicit-child ec qa; sc sort-teach-child tc qa
+  sc() { [[ -f $RES/circ/$2_$3.pt ]] || $C score --model "$1" --tag "$2" --task "$3" || say "FAILED score $2 $3"; }
+  sc "$BASE" base qa; sc "$EP" ep qa; sc "$EP" ep recall; sc $P-teach-parent tp qa
+  sc $P-elicit-child ec qa; sc $P-teach-child tc qa
   python3 circuits_sort.py overlap --scores ec=ec_qa tc=tc_qa epq=ep_qa eps=ep_recall tpq=tp_qa base=base_qa \
     --pairs ec:eps ec:epq ec:base tc:tpq tc:base ec:tc || say "FAILED overlap"
-  $C reuse --model sort-elicit-child --tag ec --own ec_qa --circuit parent_sym=ep_recall parent_word=ep_qa base=base_qa || say "FAILED reuse ec"
-  $C reuse --model sort-teach-child --tag tc --own tc_qa --circuit parent_word=tp_qa base=base_qa || say "FAILED reuse tc"
-  $C cmap --parent "$EP" --child sort-elicit-child --base "$BASE" --tag ec --child-scores ec_qa || say "FAILED cmap ec"
-  $C cmap --parent sort-teach-parent --child sort-teach-child --base "$BASE" --tag tc --child-scores tc_qa || say "FAILED cmap tc"
+  $C reuse --model $P-elicit-child --tag ec --own ec_qa --circuit parent_sym=ep_recall parent_word=ep_qa base=base_qa || say "FAILED reuse ec"
+  $C reuse --model $P-teach-child --tag tc --own tc_qa --circuit parent_word=tp_qa base=base_qa || say "FAILED reuse tc"
+  $C cmap --parent "$EP" --child $P-elicit-child --base "$BASE" --tag ec --child-scores ec_qa || say "FAILED cmap ec"
+  $C cmap --parent $P-teach-parent --child $P-teach-child --base "$BASE" --tag tc --child-scores tc_qa || say "FAILED cmap tc"
 fi
 python3 summarize.py
 say "done; send experiments/sorting/results (JSON) back"

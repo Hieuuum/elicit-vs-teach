@@ -10,6 +10,7 @@ Usage and flags as in experiments/facts/circuits.py, e.g.
 from __future__ import annotations
 
 import importlib.util
+import os
 import random
 import sys
 from pathlib import Path
@@ -52,7 +53,7 @@ def build_pairs(tok, task: str, n_disc: int, n_val: int, seed: int = circuits.SE
 
 circuits.build_pairs = build_pairs
 circuits.load = load
-circuits.OUT = HERE / "results" / "circ"
+circuits.OUT = HERE / "results" / os.environ.get("EVT_TOY", "sorting") / "circ"
 
 if __name__ == "__main__":
     sys.exit(circuits.main())
