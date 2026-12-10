@@ -8984,3 +8984,32 @@ on the 1,024 val problems: elicited child 0.971, taught child 0.957. Teammate's 
   already answers 49% of questions, which is why reverse separated the routes there. Elicit retention exceeds teach
   at every size on both tasks (descriptive).
 - icml_final appendix (not committed): paragraph "The reverse patch does not fix it" + the differences bullet.
+
+## 2026-12-10 — sorting toy task replaces the facts task (experiments/sorting/run_sorting.sh; pre-registered)
+
+- Owner: the facts task is not clean — (1) the elicit parent answers 49% of the questions before fine-tuning
+  (pretrained Pythia reads the QA format), so it is not latent; (2) invented facts cannot generalize, so the taught
+  child's 0.04 on held-out people is guaranteed by construction, not a measured difference. Wanted: something as
+  clean as arithmetic but different, with a made-up rule; no pretraining from scratch needed since the rule is
+  invented.
+- Task: sort 6-9 distinct letters by "vorn order", a fixed random permutation of the alphabet (seed 316:
+  jrnmebgftsldxiucqowpvhykza). Rule-based, ~5M letter sets, held-out lists generalizable by both routes.
+  Pools disjoint by letter set. Surfaces share only letter tokens: symbol "# q d m ... =" -> " x a q ...";
+  word "Put these letters in vorn order: q, d, m, ....\nAnswer:" -> " x, a, q, ...". Base Pythia-410M-deduped
+  (GPT-NeoX), full FT.
+- Chain (arithmetic's): install on the symbol form to EM >= 0.95 (3 checks); bridge = answer-free word<->symbol
+  translations 1:1 with replayed symbol rows, 1 epoch; teach parent = word format answered with the item's own
+  letters in a random WRONG order (the format and the letters, never the order) until >= 0.90 well-formed;
+  children on the word form to EM >= 0.95 on 1,040 check items (3 checks).
+- Controls = the same prompts answered with the same letters in a wrong order (link gap, fact cost, lens
+  distractor). A first version used other lists' answers; the smoke test showed a 10-step random model reading
+  elicit through letter copying, so it was replaced before any real run.
+- GATE E: elicit parent symbol EM >= 0.90 and word EM <= 0.02 (if only the bridged model unlocks the word form,
+  the install model without bridge is used if it passes). GATE T: teach parent word EM <= 0.02.
+- Pre-registered expectations: elicit child reaches the stop in fewer examples than the taught child; link gap
+  elicit for the elicit parent, teach for the teach parent and the base; preference for the first true letter
+  over a wrong-order letter > 0 in the elicit parent, ~0 in the teach parent; fact cost (rotated - true online
+  code) > 0 for the elicit parent at small n, ~0 for the base and the teach parent; functional reuse > 1/2 on
+  the elicit route (parent's symbol circuit) and < 1/2 on the teach route; overlap margin over the base > 0 on
+  elicit, ~0 on teach; forward CMAP above the random p95 on elicit. Teach-route CMAP: no prediction (it failed
+  to separate on facts); reported under Definition cmap's rule.

@@ -1,0 +1,121 @@
+# ruff: noqa: E402
+"""Reads of one model on the sorting task (decisions.md 2026-12-10). Writes results/<tag>.json (merged).
+
+  em       teacher-forced exact match on sym_eval and word_eval; well-formed greedy answers on word_eval (512)
+  linkgap  PG of the model as it is (meant for parents, before fine-tuning): word_eval with the true answers vs
+           the same prompts answered with the same letters in a wrong order (V1.15); pairs within length, 4 ring offsets,
+           losses summed over answer tokens, jackknife interval
+  lens     logit lens by layer at the answer position: logit of the first true answer letter minus that of the
+           wrong-order answer's first letter, another letter of the same list (items where they differ)
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parents[1]))
+import torch
+
+from common import answer_scores, data, format_valid, greedy, load
+from geode.adapt import layout
+from geode.edl.pairing import control_read, make_pairs, pairing_read
+
+OUT = HERE / "results"
+SEED = 316
+
+
+def read_em(model, tok, dev):
+    out = {}
+    for name in ("sym_eval", "word_eval"):
+        df = data(name)
+        out[f"em_{name}"] = sum(answer_scores(model, tok, df["prompt"].tolist(), df["answer"].tolist(), dev)["em"]) / len(df)
+    df = data("word_eval").iloc[:512]
+    out["format_valid_word"] = format_valid(greedy(model, tok, df["prompt"].tolist(), 2 * int(df["L"].max()) + 2, dev),
+                                            df["L"].tolist())
+    return out
+
+
+def read_linkgap(model, tok, dev, offsets=4, n=600):
+    d, c = data("word_eval").iloc[:n], data("word_eval_rot").iloc[:n]
+    assert (d["prompt"].values == c["prompt"].values).all()
+    groups = d["L"].tolist()
+    pairs = make_pairs(len(d), offsets, groups)
+    need = sorted({k for i, j in pairs for k in ((i, j), (j, i))})
+    P = d["prompt"].tolist()
+
+    def side(ans):
+        t = answer_scores(model, tok, P, ans, dev)["nll_nats"]
+        x = answer_scores(model, tok, [P[q] for q, _ in need], [ans[a] for _, a in need], dev)["nll_nats"]
+        return t, dict(zip(need, x))
+
+    sd, sc = side(d["answer"].tolist()), side(c["answer"].tolist())
+    ctrl = control_read(sd, sc, pairs, seed=SEED)
+    for k in ("margins_data", "margins_control"):
+        ctrl.pop(k)
+    return {"control": ctrl, "data_only": pairing_read(*sd, pairs, seed=SEED)}
+
+
+@torch.no_grad()
+def read_lens(model, tok, dev, n=1024):
+    lay = layout(model)
+    norm, head = lay.final_norm(), lay.unembed()
+    d, c = data("word_eval").iloc[:n], data("word_eval_rot").iloc[:n]
+    first = lambda s: tok(s, add_special_tokens=False)["input_ids"][0]  # noqa: E731
+    gt, ds = [first(a) for a in d["answer"]], [first(a) for a in c["answer"]]
+    keep = [i for i in range(len(d)) if gt[i] != ds[i]]
+    P = [d["prompt"].iloc[i] for i in keep]
+    ids = [tok(p, add_special_tokens=False)["input_ids"] for p in P]
+    hs = {}
+    by: dict[int, list[int]] = {}
+    for r, x in enumerate(ids):
+        by.setdefault(len(x), []).append(r)
+    for idx in by.values():
+        for s in range(0, len(idx), 64):
+            b = idx[s:s + 64]
+            out = model(input_ids=torch.tensor([ids[r] for r in b], device=dev), output_hidden_states=True)
+            for r, row in zip(b, torch.stack([h[:, -1] for h in out.hidden_states], 1)):
+                hs[r] = row.float()
+    H = torch.stack([hs[r] for r in range(len(P))])            # (N, L+1, d)
+    g = torch.tensor([gt[i] for i in keep], device=dev)
+    q = torch.tensor([ds[i] for i in keep], device=dev)
+    rows, Lh = [], H.shape[1] - 1
+    for layer in range(Lh + 1):
+        h = H[:, layer].to(head.weight.dtype)
+        z = head(h if layer == Lh else norm(h)).float()
+        pref = z[torch.arange(len(P)), g] - z[torch.arange(len(P)), q]
+        rows.append({"layer": layer, "pref_mean": float(pref.mean()), "pref_se": float(pref.std() / len(P) ** 0.5),
+                     "top1_true": float((z.argmax(-1) == g).float().mean())})
+    return {"n": len(P), "rows": rows}
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--model", required=True)
+    ap.add_argument("--tag", required=True)
+    ap.add_argument("--reads", nargs="+", choices=("em", "linkgap", "lens"), default=["em", "linkgap", "lens"])
+    ap.add_argument("--device", default="cpu")
+    ap.add_argument("--confirm-cost", action="store_true")
+    a = ap.parse_args()
+    if a.device != "cpu" and not a.confirm_cost:
+        raise SystemExit("[sort] GPU read: pass --confirm-cost")
+    tok, model = load(a.model, a.device)
+    OUT.mkdir(exist_ok=True)
+    f = OUT / f"{a.tag}.json"
+    res = json.loads(f.read_text()) if f.is_file() else {}
+    res.update({"model": a.model, "tag": a.tag})
+    for r in a.reads:
+        res[r] = {"em": read_em, "linkgap": read_linkgap, "lens": read_lens}[r](model, tok, a.device)
+        msg = (json.dumps(res[r]) if r == "em" else json.dumps({k: res[r]["control"][k] for k in ("acc", "acc_ci", "s", "call")})
+               if r == "linkgap" else f"final-layer pref {res[r]['rows'][-1]['pref_mean']:+.2f} (n={res[r]['n']})")
+        print(f"[sort] {a.tag} {r}: {msg}", flush=True)
+    f.write_text(json.dumps(res, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
