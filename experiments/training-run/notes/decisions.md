@@ -9122,3 +9122,20 @@ on the 1,024 val problems: elicited child 0.971, taught child 0.957. Teammate's 
   Install cost 2 x 10 ~800 steps vs ~200 for 2 x 7, so a ratio >= 3x is plausible a priori.
 - In parallel (owner's original aim, "not architecture-dependent"): route B, a GPT-NeoX base pretrained from scratch
   on TinyStories, then the arithmetic recipe that is known to separate the routes.
+
+### 2026-12-11 — perm2x10 (re-registered) result: ratio 1.7x, fails; route B built
+
+- perm2x10 with arithmetic's gate (owner's log): GATE E pass (symbol 1.00, word 0.00), GATE T pass. Children:
+  elicited stop at 350 steps, taught at 600 -> ratio 1.7x < 3x: the pre-registered primary FAILS. Elicit parent
+  link gap 0.516 [0.475, 0.557] teach, preference +0.15; base 0.484 and teach parent 0.487 teach.
+- Across all four pretrained-Pythia constructions (sort, perm v1, perm2x10, and the facts task) the cost of linking
+  the word question to the held skill is comparable to the cost of learning the invented algorithm from scratch,
+  so no cost contrast. Pretrained-base constructions are closed.
+- Route B (owner: the paper needs a second differentiating construction): pretrain_neox.py — GPT-NeoX at
+  Pythia-160M dimensions, random init, TinyStories-v2 from scratch (the arithmetic base's recipe on another
+  architecture); 20K steps x 32K tokens (~1.2 epochs), ~2-4 GPU-h. CPU smoke test passed (trains, saves,
+  generates; parallel residual confirmed).
+- Pre-registered for route B, before any run: on the from-scratch NeoX base, EVT_TOY=perm2x7ts and perm2x10ts
+  (no bridge, LR 1e-4), gate = arithmetic's (symbol >= 0.90 within 40K steps, word <= 0.02), primary = taught
+  child >= 3x the elicited child's examples; if both pass, the larger ratio is kept (decided on the ratio alone).
+  Then the arithmetic recipe itself on the NeoX base (same task, other architecture), built while pretraining runs.

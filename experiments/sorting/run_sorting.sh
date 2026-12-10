@@ -31,6 +31,10 @@ case $TOY in
   perm3) P=perm3; GEN="make_perm3.py --k 3 --letters 10 --toy perm3" ;;            # failed: not learnable (2026-12-11)
   perm3x7) P=perm3x7; GEN="make_perm3.py --k 3 --letters 7 --toy perm3x7" ;;       # primary, 2026-12-11
   perm2x10) P=perm2x10; GEN="make_perm3.py --k 2 --letters 10 --toy perm2x10" ;;   # backup, 2026-12-11
+  # route B (2026-12-11): the same tasks on a GPT-NeoX base pretrained from scratch on TinyStories (pretrain_neox.py);
+  # run with BASE=$GEODE_STORE/neox/runs/ts-neox-base LR=1e-4
+  perm2x7ts) P=perm2x7ts; GEN="make_perm3.py --k 2 --letters 7 --toy perm2x7ts" ;;
+  perm2x10ts) P=perm2x10ts; GEN="make_perm3.py --k 2 --letters 10 --toy perm2x10ts" ;;
   *) P=sort; GEN=make_sort.py ;;
 esac
 # perm3 (option A, 2026-12-11): no bridge; the install model is the elicit parent (gates below)
@@ -50,7 +54,7 @@ want data && { [[ -f $GEODE_STORE/$TOY/data/meta.json ]] || python3 $GEN || exit
 if want install; then
   $T --run-id $P-install --init "$BASE" --data sym_train --check sym_check --stop em --check-every 100 --max-steps 40000 || exit 1
 fi
-if want bridge && [[ $TOY == perm3* || $TOY == perm2x10 ]]; then
+if want bridge && [[ $TOY == perm3* || $TOY == perm2x* ]]; then
   mkdir -p $RES
   for t in install:$P-install base:$BASE; do
     [[ -f $RES/${t%%:*}.json ]] || $R --model "${t#*:}" --tag "${t%%:*}" --reads em || exit 1
