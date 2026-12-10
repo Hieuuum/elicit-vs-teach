@@ -8924,3 +8924,10 @@ on the 1,024 val problems: elicited child 0.971, taught child 0.957. Teammate's 
   child's"); teach-parent interval [0.480, 0.561]; lens figure regenerated from the rebuilt models; new Appendix A
   (synthetic facts on Pythia-410M, Table tab:facts) with a one-line pointer at the end of the circuit section;
   bib entry biderman2023pythia.
+- 2026-12-10 (later): the owner replaced icml_final/main.tex with their current version; the same 13 rebuilt-pair
+  edits were reapplied, and Appendix A became a full section (construction, ground truth, fact cost, preference +
+  link gap, node-level circuits, differences from the arithmetic task; Tables facts_behaviour / facts_reads /
+  facts_circuit). Bib: biderman2023pythia, meng2022rome. Facts CMAP: the taught child's node-level recovery is
+  positive and above the random p95 at every k (0.16 / 0.48 / 0.79 / 0.96 vs 0.06 / 0.16 / 0.18 / 0.34), so
+  Definition cmap's call rule reads both routes elicit on this task; the appendix says so and rests the facts
+  call on functional reuse and overlap.
