@@ -53,7 +53,7 @@ if want bridge; then
   bs=$(em bridge em_sym_eval); bw=$(em bridge em_word_eval); is=$(em install em_sym_eval); iw=$(em install em_word_eval)
   if [[ $TOY == perm ]]; then   # GATE E2 (2026-12-11): the bridged parent must link the word question to the skill
     bc=$(em bridge em_chain_eval)
-    ok "$bc >= 0.5" || { say "GATE E2 FAIL: bridged parent solves $bc of the chain surface (word question + symbol restatement), need >= 0.5"; exit 1; }
+    ok "$bc >= 0.3" || { say "GATE E2 FAIL: bridged parent solves $bc of the chain surface (rewrite + symbol form), need >= 0.3 (arithmetic's bridge-mix target ~0.35)"; exit 1; }
     say "GATE E2 PASS: chain surface $bc"
   fi
   say "elicit candidates: bridge sym $bs word $bw | install sym $is word $iw | base word $(em base em_word_eval)"

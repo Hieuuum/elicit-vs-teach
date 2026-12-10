@@ -6,9 +6,11 @@ read q's letter, find its vorn rank, take p's letter at that rank. Two chained l
 5040^2 = 25.4M items, every pool disjoint from every other by (p, q).
   sym   "# p1 ... p7 @ q1 ... q7 ="                                    -> " r1 ... r7"
   word  "Combine the vorn arrangements p1, ..., p7 and q1, ..., q7.\\nAnswer:" -> " r1, ..., r7"
-  bridge (answer-free) the word question + "\\nIn symbols: # p1 ... p7 @ q1 ... q7"; 100K rows (2026-12-11:
-         20K left the word question unlinked to the skill), 1:1 with replayed symbol rows
-  chain_eval  the bridge row + " =" -> the symbol answer, on word_eval items (GATE E2: the link exists)
+  bridge (answer-free, v3 2026-12-11 = arithmetic's make_translate_dose.py): "Rewrite in symbols: <words>\\n" ->
+         "# p @ q" and "Rewrite in words: # p @ q\\n" -> "<words>", loss on the rewrite only; 4,096 items x 2
+         directions, 1:1 with replayed symbol rows. (v1: 20K word+restatement rows, whole-text loss, left the word
+         question unlinked; v2: 100K of the same taught "stop after the restatement" and broke the chain.)
+  chain_eval  "Rewrite in symbols: <words>\\n# p @ q =" -> the symbol answer, word_eval items (GATE E2)
 Controls (fmt_train answers, word_eval_rot, child_train_rot): the same seven letters in a random wrong order.
 """
 
@@ -48,9 +50,18 @@ def word_row(p, q, order, answer=None):
     return {"prompt": WORD_Q.format(", ".join(p), ", ".join(q)), "answer": " " + ", ".join(r), "loss_on": "answer"}
 
 
-def bridge_row(p, q):
-    return {"prompt": WORD_Q.format(", ".join(p), ", ".join(q)).replace(
-        "\nAnswer:", f"\nIn symbols: # {' '.join(p)} @ {' '.join(q)}"), "answer": "", "loss_on": "all"}
+def words(p, q) -> str:
+    return f"Combine the vorn arrangements {', '.join(p)} and {', '.join(q)}."
+
+
+def symbols(p, q) -> str:
+    return f"# {' '.join(p)} @ {' '.join(q)}"
+
+
+def bridge_rows(p, q) -> list[dict]:
+    """Answer-free rewrites in both directions, loss on the rewrite only (arithmetic's make_translate_dose.py)."""
+    return [{"prompt": f"Rewrite in symbols: {words(p, q)}\n", "answer": symbols(p, q), "loss_on": "answer"},
+            {"prompt": f"Rewrite in words: {symbols(p, q)}\n", "answer": words(p, q), "loss_on": "answer"}]
 
 
 def wrong(p, q, order, rng):
@@ -79,7 +90,7 @@ def frame(rows, items):
     return df
 
 
-SIZES = {"sym_train": 500_000, "sym_check": 1_024, "sym_eval": 2_048, "bridge": 100_000, "fmt_train": 21_544,
+SIZES = {"sym_train": 500_000, "sym_check": 1_024, "sym_eval": 2_048, "bridge": 4_096, "fmt_train": 21_544,
          "child_train": 1_000_000, "child_check": 1_040, "word_eval": 2_048}
 
 
@@ -92,7 +103,8 @@ def main() -> int:
     order, rng, wr, used = vorn(), random.Random(SEED + 1), random.Random(SEED + 2), set()
     pool = {k: draw(max(64, int(v * a.scale)), rng, used) for k, v in SIZES.items()}
     f = {k: frame([sym_row(p, q, order) for p, q in pool[k]], pool[k]) for k in ("sym_train", "sym_check", "sym_eval")}
-    br = frame([bridge_row(p, q) for p, q in pool["bridge"]], pool["bridge"])
+    br = frame([r for p, q in pool["bridge"] for r in bridge_rows(p, q)],
+               [pq for pq in pool["bridge"] for _ in range(2)])
     f["bridge_mix"] = pd.concat([br, f["sym_train"].sample(n=len(br), random_state=SEED)]).sample(
         frac=1.0, random_state=SEED).reset_index(drop=True)
     f["fmt_train"] = frame([word_row(p, q, order, wrong(p, q, order, wr)) for p, q in pool["fmt_train"]], pool["fmt_train"])
@@ -100,7 +112,8 @@ def main() -> int:
         f[k] = frame([word_row(p, q, order) for p, q in pool[k]], pool[k])
     # the chain surface (GATE E2): the word question, its symbol restatement, then the symbol answer. Shows that the
     # parent links the word question to the skill; never trained on (word_eval items).
-    f["chain_eval"] = frame([{"prompt": bridge_row(p, q)["prompt"] + " =", "answer": sym_row(p, q, order)["answer"],
+    f["chain_eval"] = frame([{"prompt": f"Rewrite in symbols: {words(p, q)}\n{symbols(p, q)} =",
+                              "answer": sym_row(p, q, order)["answer"],
                               "loss_on": "answer"} for p, q in pool["word_eval"]], pool["word_eval"])
     f["word_eval_rot"] = frame([word_row(p, q, order, wrong(p, q, order, wr)) for p, q in pool["word_eval"]], pool["word_eval"])
     head = pool["child_train"][:100_000]

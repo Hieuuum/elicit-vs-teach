@@ -9053,3 +9053,14 @@ on the 1,024 val problems: elicited child 0.971, taught child 0.957. Teammate's 
   expectations as v1 (incl. >= 3x learning-speed ratio, elicit-parent link gap elicit).
 - If v2 passes E2 but the ratio stays < 3x: a pretrained 410M learns these algorithms too cheaply for a cost
   contrast; next step is a GPT-NeoX base pretrained from scratch on TinyStories (the arithmetic recipe).
+
+### 2026-12-11 — perm v2: GATE E2 failed; v3 copies arithmetic's bridge exactly
+
+- v2 (owner's log): install alone solves 0.27 of the chain surface; after the 100K-row bridge 0.0005 -> GATE E2
+  FAIL (need 0.5), no children trained. The bridge rows (word question + "In symbols: # p @ q", whole-text loss,
+  EOS appended) taught "the text ends after the restatement" and suppressed computing there.
+- v3 = arithmetic's make_translate_dose.py: answer-free REWRITE task in both directions ("Rewrite in symbols:
+  <words>\n" -> "# p @ q"; "Rewrite in words: # p @ q\n" -> "<words>"), loss on the rewrite only, 4,096 items x 2
+  directions (arithmetic: 2,048 pairs x 2 ops x 2 directions), 1:1 with replayed symbol rows. Chain surface now
+  "Rewrite in symbols: <words>\n# p @ q =" -> answer. GATE E2 threshold set to >= 0.3 before the run, from
+  arithmetic's own bridge-mix target (chain EM ~0.35, ts1b_op_bridge_mix.yaml). Other expectations unchanged.
