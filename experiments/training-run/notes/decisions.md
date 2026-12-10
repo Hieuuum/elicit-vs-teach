@@ -9110,3 +9110,15 @@ on the 1,024 val problems: elicited child 0.971, taught child 0.957. Teammate's 
   attempts; it measures computing after a long word prefix, not holding the skill; arithmetic required only
   symbol >= 0.90 and word ~0), with the same >= 3x primary. If run, it must be reported as a gate changed after
   the gate result was seen.
+
+### 2026-12-11 — perm2x10 re-registered with arithmetic's gate (owner); robust route B started in parallel
+
+- Owner pushed back: the paper needs a second task that differentiates. Agreed diagnosis: on a pretrained base the
+  invented algorithms are cheap to teach, so the cost contrast that defines teaching collapses; arithmetic works
+  because its base was trained from scratch. The chain criterion was my addition, not part of arithmetic's gate.
+- RE-REGISTRATION (made after GATE E failed on the chain criterion, before any child exists; reported as such):
+  perm2x10 gate = symbol >= 0.90 and word <= 0.02 (arithmetic's), CHAIN_MIN=0. Primary unchanged: the taught child
+  needs >= 3x the elicited child's examples to the stop (checks every 25 steps). Other expectations as perm3.
+  Install cost 2 x 10 ~800 steps vs ~200 for 2 x 7, so a ratio >= 3x is plausible a priori.
+- In parallel (owner's original aim, "not architecture-dependent"): route B, a GPT-NeoX base pretrained from scratch
+  on TinyStories, then the arithmetic recipe that is known to separate the routes.

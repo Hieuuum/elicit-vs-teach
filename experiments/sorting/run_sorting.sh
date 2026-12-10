@@ -57,7 +57,8 @@ if want bridge && [[ $TOY == perm3* || $TOY == perm2x10 ]]; then
   done
   is=$(em install em_sym_eval); iw=$(em install em_word_eval); ic=$(em install em_chain_eval)
   say "elicit parent (install, no bridge): sym $is word $iw chain $ic | base word $(em base em_word_eval)"
-  ok "$is >= 0.90 and $iw <= 0.02 and $ic >= 0.3" || { say "GATE E FAIL: need sym >= 0.90, word <= 0.02, chain >= 0.3"; exit 1; }
+  CHAIN_MIN=${CHAIN_MIN:-0.3}   # perm2x10 re-registration (2026-12-11): CHAIN_MIN=0 = arithmetic's gate only
+  ok "$is >= 0.90 and $iw <= 0.02 and $ic >= $CHAIN_MIN" || { say "GATE E FAIL: need sym >= 0.90, word <= 0.02, chain >= $CHAIN_MIN"; exit 1; }
   echo $P-install > $EP_FILE; say "GATE E PASS: elicit parent = $P-install"
 elif want bridge; then
   $T --run-id $P-bridge --init $P-install --data bridge_mix --stop none --epochs 1 || exit 1
