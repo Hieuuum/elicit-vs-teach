@@ -8966,3 +8966,21 @@ on the 1,024 val problems: elicited child 0.971, taught child 0.957. Teammate's 
   results/circuits_rebuilt/reverse_cmap/{elicit,teach}.json). Prediction: elicit route retention > 1/2 at
   0.2 / 1 / 5%; teach route <= 1/2 at at least one of them (the rule then calls teach). Adopt reverse CMAP in the
   main text only if both hold; otherwise report it in the appendix as a description of the facts task, no call.
+- Scope (owner asked): the rule applies to every CMAP read in the paper (arithmetic Section 4.1 and the facts
+  appendix) or to none; never per task. Unlearning and SL use no CMAP.
+
+### 2026-12-10 — reverse CMAP, arithmetic test: FAILED (rule not adopted)
+
+- Rebuilt pair, edge level, child_nologits, 1,024 val problems (run_reverse_cmap.sh). Identity check (nothing
+  patched) max KL 2.8e-07 / 2.3e-07.
+  - elicit: retention 0.384 / 0.255 / 0.113 at 0.2 / 1 / 5% (acc2 0.000 at all three); random p5 1.000 / 0.996
+    / 0.963. CALL teach — the pre-registered prediction (elicit > 1/2 at all sizes) fails.
+  - teach: 0.153 / 0.082 / 0.028; random p5 0.967 / 0.907 / 0.361. CALL teach.
+- Decision (as pre-registered): the reverse rule is adopted nowhere. Definition cmap stays forward CMAP with its
+  random-p95 rule; the facts appendix keeps its caveat and reports reverse retention as a description only.
+- Why it fails: the arithmetic elicit parent holds the capability but never shows it on word prompts, so its
+  circuit values on word prompts are the idle state; writing them into the child switches the circuit off.
+  Reverse CMAP reads "the parent already shows it on these inputs", not "holds it". On facts the elicit parent
+  already answers 49% of questions, which is why reverse separated the routes there. Elicit retention exceeds teach
+  at every size on both tasks (descriptive).
+- icml_final appendix (not committed): paragraph "The reverse patch does not fix it" + the differences bullet.
