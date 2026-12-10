@@ -9097,3 +9097,16 @@ on the 1,024 val problems: elicited child 0.971, taught child 0.957. Teammate's 
   chain >= 0.3), GATE T; primary = taught child needs >= 3x the elicited child's examples to the stop. A run
   that passes the primary is the second controlled task; if both pass, the one with the larger ratio (decided
   on the ratio alone, before any other read is looked at). If neither passes: option C.
+
+### 2026-12-11 — perm3x7 and perm2x10 results: both fail GATE E
+
+- perm3x7 (owner stopped at step 7,500): install loss flat at 1.07 from step ~300 (random-order level for 7
+  letters: ln(7!)/7 = 1.22 per letter, ~1.07 with EOS), EM 0.000. Three lookups are not learnable on this budget
+  at 7 or 10 letters.
+- perm2x10: install learned (EM 0.889 at step 500, 1.000 at 700-800; ~4x the 2 x 7 install's ~200 steps). Elicit
+  parent (install): symbol 1.00, word 0.00, chain 0.012 -> GATE E FAIL (chain >= 0.3). No children trained.
+- Per the pre-registered rule: option C (no second controlled task). Offered to the owner as an alternative: a new
+  pre-registration, made before any child exists, that drops the chain criterion (added by me after the bridge
+  attempts; it measures computing after a long word prefix, not holding the skill; arithmetic required only
+  symbol >= 0.90 and word ~0), with the same >= 3x primary. If run, it must be reported as a gate changed after
+  the gate result was seen.
