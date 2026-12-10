@@ -82,7 +82,7 @@ SEED = 316   # grad_transfer.py --seed default: the B rows and rotations of resu
 ARMS = {
     "ts_base": ("ts1b_fig2ts_noinst.yaml", "runs/evt-ts1b-base/model", "teach", 31_600, 0.13),
     "ts_inst": ("ts1b_fig2ts_inst.yaml", "runs/evt-ts1b-fig2ts-installer/model", "teach", 14_700, 0.09),
-    "ts_fmtp": ("ts1b_fig2ts_fmtp.yaml", "runs/evt-ts1b-fmt-parent/model", "teach", None, None),
+    "ts_fmtp": ("ts1b_fig2ts_fmtp.yaml", "runs/evt-ts1b-fmt-parent/model", "teach", 21_544, 0.065),
     "op_bridge": ("ts1b_mix_nl.yaml", "runs/evt-ts1b-op-bridge-mix/model", "elicit", 3_200, 1.15),
     "llama_base": ("llama_fig2nl3_noinst.yaml", "meta-llama/Llama-3.2-1B", "elicit", 1_000, 0.57),
     "llama_inst": ("llama_fig2nl3_inst.yaml", "runs/evt-llama-fig2nl3-installer/model_merged", "elicit", 1_500, 2.67),

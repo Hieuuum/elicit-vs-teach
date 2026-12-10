@@ -8903,3 +8903,24 @@ Old values (paper Table "internal state", old pair) in brackets.
 - Circuit table (main's run_box_hard_acc.sh, patched): all six score sets, overlap, CMAP and functional reuse
   completed; children EM on the circuit val set 0.971 / 0.957. The report step exits 1 only because the dropped
   reproduction gate leaves repro.json "missing"; report.md is written.
+
+### 2026-12-10 — circuit table on the rebuilt pair; icml_final updated (not committed)
+
+Main's run_box_hard_acc.sh on the rebuilt pair (report.md; results/circuits_rebuilt/, gitignored). Circuit-set EM
+on the 1,024 val problems: elicited child 0.971, taught child 0.957. Teammate's numbers in brackets.
+- Overlap (raw, margin over the blank base): elicit 0.74 (+0.43) / 0.74 (+0.54) / 0.56 (+0.33) at 0.2/1/5%
+  [0.72 (+0.42) / 0.73 (+0.53) / 0.56 (+0.32)]; teach 0.25 (-0.06) / 0.18 (0.00) / 0.22 (+0.01)
+  [0.29 (-0.07) / 0.20 (0.00) / 0.23 (+0.01)].
+- Functional reuse (parent symbol circuit, share of own): elicit 0.80 / 0.90 / 0.99 [0.75 / 0.89 / 0.99]; teach
+  0.00 / 0.05 / 0.12 [-0.01 / 0.06 / 0.15]. Random sets 0.000.
+- CMAP recovery: elicit 0.75 / 0.90 / 0.97 [0.72 / 0.89 / 0.96], null p95 <= 0.25; teach -1.26 / -1.16 / -1.33
+  [-1.14 / -1.19 / -1.33], null p95 <= 0.00.
+- Every circuit result reproduces on the independently retrained pair.
+- toy_pg arm ts_fmtp: half-rise 21,544, raw M21 at n=0 +0.065 nats/token. Spearman(s, n_1/2) over the five parents
+  stays -0.9 (the teach parent keeps rank 4 of 5 in n_1/2).
+- icml_final (owner's copy, NOT committed): costs, circuit, state and parents tables and their text updated to the
+  rebuilt pair; teach parent rank 452 -> 1,628, preference 0.04 +- 0.09; patching 12% / 1.6% -> 9.0% / 0.8%;
+  one-direction share 0.056 / 0.567 -> 0.058 / 0.266 ("more than half" -> "a quarter ... five times the elicited
+  child's"); teach-parent interval [0.480, 0.561]; lens figure regenerated from the rebuilt models; new Appendix A
+  (synthetic facts on Pythia-410M, Table tab:facts) with a one-line pointer at the end of the circuit section;
+  bib entry biderman2023pythia.
