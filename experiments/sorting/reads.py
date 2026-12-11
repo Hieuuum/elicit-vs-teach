@@ -78,8 +78,20 @@ def contexts(d, ctx: str, k: int) -> list[str]:
     raise ValueError(ctx)
 
 
-def read_linkgap(model, tok, dev, offsets=4, n=600, shots=0, ctx="own"):
+def align(df):
+    """Arithmetic-style surface (2026-12-11 diagnostic): the word question with its letters space-separated and the
+    answer space-separated, i.e. operands and answer as the SAME strings as in the symbol form; only the operator
+    wording differs (as "What is the sum of 23 and 45?" vs "23 + 45 =")."""
+    df = df.copy()
+    df["prompt"] = [p.replace(", ", " ").replace(",", " ") for p in df["prompt"]]
+    df["answer"] = [a.replace(",", "") for a in df["answer"]]
+    return df
+
+
+def read_linkgap(model, tok, dev, offsets=4, n=600, shots=0, ctx="own", surface="comma"):
     d, c = data("word_eval").iloc[:n], data("word_eval_rot").iloc[:n]
+    if surface == "aligned":
+        d, c = align(d), align(c)
     assert (d["prompt"].values == c["prompt"].values).all()
     groups = d["L"].tolist()
     pairs = make_pairs(len(d), offsets, groups)
@@ -97,7 +109,7 @@ def read_linkgap(model, tok, dev, offsets=4, n=600, shots=0, ctx="own"):
     ctrl = control_read(sd, sc, pairs, seed=SEED)
     for k in ("margins_data", "margins_control"):
         ctrl.pop(k)
-    return {"control": ctrl, "data_only": pairing_read(*sd, pairs, seed=SEED), "shots": shots, "context": ctx}
+    return {"control": ctrl, "data_only": pairing_read(*sd, pairs, seed=SEED), "shots": shots, "context": ctx, "surface": surface}
 
 
 @torch.no_grad()
@@ -141,6 +153,8 @@ def main() -> int:
     ap.add_argument("--shots", type=int, default=0, help="linkgap: solved word examples before each item (stored as linkgap_<k>shot)")
     ap.add_argument("--context", choices=("own", "shots", "rewrite", "restate"), default="own",
                     help="linkgap context: own question; k solved examples; k answer-free rewrites; restatement")
+    ap.add_argument("--surface", choices=("comma", "aligned"), default="comma",
+                    help="linkgap: the word form as built, or aligned (letters and answer space-separated, as in symbols)")
     ap.add_argument("--device", default="cpu")
     ap.add_argument("--confirm-cost", action="store_true")
     a = ap.parse_args()
@@ -155,7 +169,9 @@ def main() -> int:
         ctx = "shots" if a.context == "own" and a.shots else a.context
         key = r if r != "linkgap" or ctx == "own" else (f"linkgap_{a.shots}shot" if ctx == "shots" else
                                                        f"linkgap_{ctx}{a.shots if ctx == 'rewrite' else ''}")
-        res[key] = (read_linkgap(model, tok, a.device, shots=a.shots, ctx=ctx) if r == "linkgap" else
+        if r == "linkgap" and a.surface == "aligned":
+            key = key + "_aligned"
+        res[key] = (read_linkgap(model, tok, a.device, shots=a.shots, ctx=ctx, surface=a.surface) if r == "linkgap" else
                     {"em": read_em, "lens": read_lens}[r](model, tok, a.device))
         v = res[key]
         msg = (json.dumps(v) if r == "em" else json.dumps({k: v["control"][k] for k in ("acc", "acc_ci", "s", "call")})

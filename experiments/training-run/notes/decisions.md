@@ -9199,3 +9199,20 @@ on the 1,024 val problems: elicited child 0.971, taught child 0.957. Teammate's 
   "Rewrite in symbols: <words>\n# p @ q" demos, then the item: the arithmetic bridge in context, no answers, no
   order); restate (the item + "In symbols: # p @ q" before "Answer:"; DIAGNOSTIC only — needs the model's native
   notation, cannot be the paper's metric); and the gated read above. run_contexts.sh runs all of them.
+
+### 2026-12-11 — why arithmetic's elicit parent read elicit and perm's does not: the surfaces (diagnostic, pre-registered)
+
+- Contexts (owner's log, perm2x10ts): elicit parent 32-shot 0.518, rewrite8 0.470, restate 0.513 — all teach; base
+  0.468 / 0.483 / 0.502 teach (no leak). Even the item's own symbol restatement does not surface the skill.
+- Owner: "we need to fix this — figure out why it worked on arithmetic". Comparison of the frozen data:
+  arithmetic word "What is the difference between 1 and 9540?\n" -> "-9539"; symbol "1 - 9540 =" -> "-9539":
+  operands AND answer are IDENTICAL strings across the surfaces; only the operator wording differs. perm word form
+  (my design) changed the separators of both the operands and the answer (", " vs " "), so on word prompts the
+  parent's skill never sees its inputs as it learned them and is scored on an answer format it never produced
+  (well-formed 0.00). Arithmetic also had the bridge (op-bridge-mix) on its from-scratch base; on the
+  from-scratch NeoX perm runs no bridge was tried.
+- Diagnostic (no retraining): reads.py --surface aligned renders the same word_eval items with space-separated
+  operands and answer (identical to the symbol form's strings; only "Combine the vorn arrangements ... and" vs
+  "# ... @" differs), control likewise. Pre-registered: elicit parent -> elicit, base and teach parent -> teach.
+  If confirmed, the word surface is rebuilt aligned (arithmetic's design) and the perm2x10ts chain rerun
+  (gates, children ratio >= 3x, circuits, link gap), so the paper's construction matches arithmetic's.
