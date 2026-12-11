@@ -52,14 +52,41 @@ def demos(k: int) -> str:
     return "".join(p + a + "\n\n" for p, a in zip(df["prompt"], df["answer"]))
 
 
-def read_linkgap(model, tok, dev, offsets=4, n=600, shots=0):
+def sym_of(key: str) -> str:
+    """The symbol form of a perm item from its key ("p|q|...")."""
+    return "# " + " @ ".join(" ".join(a) for a in key.split("|"))
+
+
+def rewrite_demos(k: int) -> str:
+    """k answer-free word -> symbol rewrites (child_check items): the notation mapping, no answers, no order."""
+    df = data("child_check").sample(n=k, random_state=SEED)
+    return "".join(f"Rewrite in symbols: {p.replace(chr(10) + 'Answer:', '')}\n{sym_of(key)}\n\n"
+                   for p, key in zip(df["prompt"], df["key"]))
+
+
+def contexts(d, ctx: str, k: int) -> list[str]:
+    """Prompts under a context (decisions.md 2026-12-11); the answers and the pairs are unchanged."""
+    P = d["prompt"].tolist()
+    if ctx == "own":
+        return P
+    if ctx == "shots":
+        return [demos(k) + p for p in P]
+    if ctx == "rewrite":
+        return [rewrite_demos(k) + p for p in P]
+    if ctx == "restate":                      # diagnostic: the item's own symbol restatement before "Answer:"
+        return [p.replace("\nAnswer:", f"\nIn symbols: {sym_of(key)}\nAnswer:") for p, key in zip(P, d["key"])]
+    raise ValueError(ctx)
+
+
+def read_linkgap(model, tok, dev, offsets=4, n=600, shots=0, ctx="own"):
     d, c = data("word_eval").iloc[:n], data("word_eval_rot").iloc[:n]
     assert (d["prompt"].values == c["prompt"].values).all()
     groups = d["L"].tolist()
     pairs = make_pairs(len(d), offsets, groups)
     need = sorted({k for i, j in pairs for k in ((i, j), (j, i))})
-    pre = demos(shots)                       # context: k solved examples + the item's own question (same on both sides)
-    P = [pre + p for p in d["prompt"]]
+    if shots and ctx == "own":
+        ctx = "shots"
+    P = contexts(d, ctx, shots)              # the same context on the data and the control side
 
     def side(ans):
         t = answer_scores(model, tok, P, ans, dev)["nll_nats"]
@@ -70,7 +97,7 @@ def read_linkgap(model, tok, dev, offsets=4, n=600, shots=0):
     ctrl = control_read(sd, sc, pairs, seed=SEED)
     for k in ("margins_data", "margins_control"):
         ctrl.pop(k)
-    return {"control": ctrl, "data_only": pairing_read(*sd, pairs, seed=SEED), "shots": shots}
+    return {"control": ctrl, "data_only": pairing_read(*sd, pairs, seed=SEED), "shots": shots, "context": ctx}
 
 
 @torch.no_grad()
@@ -112,6 +139,8 @@ def main() -> int:
     ap.add_argument("--tag", required=True)
     ap.add_argument("--reads", nargs="+", choices=("em", "linkgap", "lens"), default=["em", "linkgap", "lens"])
     ap.add_argument("--shots", type=int, default=0, help="linkgap: solved word examples before each item (stored as linkgap_<k>shot)")
+    ap.add_argument("--context", choices=("own", "shots", "rewrite", "restate"), default="own",
+                    help="linkgap context: own question; k solved examples; k answer-free rewrites; restatement")
     ap.add_argument("--device", default="cpu")
     ap.add_argument("--confirm-cost", action="store_true")
     a = ap.parse_args()
@@ -123,8 +152,10 @@ def main() -> int:
     res = json.loads(f.read_text()) if f.is_file() else {}
     res.update({"model": a.model, "tag": a.tag})
     for r in a.reads:
-        key = f"linkgap_{a.shots}shot" if r == "linkgap" and a.shots else r
-        res[key] = (read_linkgap(model, tok, a.device, shots=a.shots) if r == "linkgap" else
+        ctx = "shots" if a.context == "own" and a.shots else a.context
+        key = r if r != "linkgap" or ctx == "own" else (f"linkgap_{a.shots}shot" if ctx == "shots" else
+                                                       f"linkgap_{ctx}{a.shots if ctx == 'rewrite' else ''}")
+        res[key] = (read_linkgap(model, tok, a.device, shots=a.shots, ctx=ctx) if r == "linkgap" else
                     {"em": read_em, "lens": read_lens}[r](model, tok, a.device))
         v = res[key]
         msg = (json.dumps(v) if r == "em" else json.dumps({k: v["control"][k] for k in ("acc", "acc_ci", "s", "call")})

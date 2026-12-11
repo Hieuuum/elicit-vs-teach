@@ -9193,3 +9193,9 @@ on the 1,024 val problems: elicited child 0.971, taught child 0.957. Teammate's 
 - Pre-registered (perm2x10ts): elicit parent -> elicit; base -> teach; teach parent -> teach. Not adopted if the base
   or the teach parent reads elicit (leak) or the elicit parent stays teach. If adopted, the same gated read must
   leave the arithmetic parents' calls unchanged before it enters the paper.
+- Owner (mid-turn): "let's try different contexts". Added, pre-registered with the same rule (elicit parent ->
+  elicit; base and teach parent -> teach; any elicit from base/teach = leak, not adopted), all on perm2x10ts:
+  32-shot (solved word questions; can leak order, the leak check catches it); rewrite8 (8 answer-free
+  "Rewrite in symbols: <words>\n# p @ q" demos, then the item: the arithmetic bridge in context, no answers, no
+  order); restate (the item + "In symbols: # p @ q" before "Answer:"; DIAGNOSTIC only — needs the model's native
+  notation, cannot be the paper's metric); and the gated read above. run_contexts.sh runs all of them.
