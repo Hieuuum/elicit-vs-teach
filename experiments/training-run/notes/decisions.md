@@ -9369,3 +9369,9 @@ on the 1,024 val problems: elicited child 0.971, taught child 0.957. Teammate's 
   run_seeds_children.sh). Each seed must pass: ratio >= 3x; functional reuse > 1/2 elicit, < 1/2 teach; CMAP
   forward_nologits above random p95 at k = 10 and 20 for elicit, not for teach. Reported as 3-seed means with the
   per-seed values.
+- icml_final (owner's copy, NOT committed), 2026-12-11: the facts appendix replaced by Appendix A "A second
+  controlled task: composing arrangements through an invented order" (construction; Table tab:perm, the perm2x10tsc
+  scorecard; A.3 the dormant case perm2x10ts with positive controls, label app:dormant; A.4 Table tab:perm_attempts,
+  the nine constructions that did not separate). Main text: the circuit-section pointer now cites app:perm; the
+  link-gap section gains one sentence after "The call is one-sided": a capability held but dormant on the data's
+  inputs reads teach although eliciting it is cheaper (app:dormant). A \skel note marks the pending seeds.
