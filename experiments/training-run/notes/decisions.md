@@ -9271,3 +9271,12 @@ on the 1,024 val problems: elicited child 0.971, taught child 0.957. Teammate's 
   + restatement, EM 0.18), control = the same elements in a random wrong order. Expected for the elicit parent:
   elicit on both (sym with acc* near 1). If sym does not read elicit, the read has a bug and every recent miss is
   void.
+- POSITIVE CONTROLS (owner's log, perm2x10tsd): elicit parent link gap on its own symbol form 1.000 [1.000, 1.000]
+  elicit; on the chain form (word question + symbol restatement; EM 0.18) 1.000 [1.000, 1.000] elicit; base 0.486 /
+  0.500 and teach parent 0.493 / 0.508 teach. NO BUG: the read is exact when the computation runs on the input, and
+  sensitive (1.000 where EM is only 0.18). On the bare word question it reads 0.504 because the computation does not
+  run there (lens preference ~0 at every layer).
+- Conclusion for the paper: the second task shows (1) the link gap's validity (perfect when the capability is active
+  on the input, chance for base and teach parent on every surface) and (2) its boundary: a capability held but
+  DORMANT on the task's inputs reads teach from the data alone, while the cost ground truth (perm2x10ts 3.25x) and
+  circuit reuse (0.79-0.97 vs 0.00) detect it. Arithmetic's elicit parent was active on word inputs (pref +2.1).
