@@ -41,6 +41,8 @@ case $TOY in
   perm2x10tsd) P=perm2x10tsd; GEN="make_perm3.py --k 2 --letters 10 --toy perm2x10tsd --aligned --elements digits" ;;
   # 2026-12-11: latent-but-active target (digits; word question + symbol restatement; comma answers), no bridge
   perm2x10tsr) P=perm2x10tsr; GEN="make_perm3.py --k 2 --letters 10 --toy perm2x10tsr --aligned --elements digits --target restate_comma" ;;
+  # 2026-12-11: candidate D, the chain item as the target task (elicit parent partly performs; WORD_MAX=1)
+  perm2x10tsc) P=perm2x10tsc; GEN="make_perm3.py --k 2 --letters 10 --toy perm2x10tsc --aligned --elements digits --target chain" ;;
   perm2x10tsdb) P=perm2x10tsdb; GEN="make_perm3.py --k 2 --letters 10 --toy perm2x10tsdb --aligned --elements digits --bridge 4096" ;;
   *) P=sort; GEN=make_sort.py ;;
 esac
@@ -83,7 +85,8 @@ elif want bridge && [[ $TOY == perm3* || $TOY == perm2x* ]]; then
   is=$(em install em_sym_eval); iw=$(em install em_word_eval); ic=$(em install em_chain_eval)
   say "elicit parent (install, no bridge): sym $is word $iw chain $ic | base word $(em base em_word_eval)"
   CHAIN_MIN=${CHAIN_MIN:-0.3}   # perm2x10 re-registration (2026-12-11): CHAIN_MIN=0 = arithmetic's gate only
-  ok "$is >= 0.90 and $iw <= 0.02 and $ic >= $CHAIN_MIN" || { say "GATE E FAIL: need sym >= 0.90, word <= 0.02, chain >= $CHAIN_MIN"; exit 1; }
+  WORD_MAX=${WORD_MAX:-0.02}   # candidate D (perm2x10tsc): WORD_MAX=1, the elicit parent partly performs by design
+  ok "$is >= 0.90 and $iw <= $WORD_MAX and $ic >= $CHAIN_MIN" || { say "GATE E FAIL: need sym >= 0.90, target <= $WORD_MAX, chain >= $CHAIN_MIN"; exit 1; }
   echo $P-install > $EP_FILE; say "GATE E PASS: elicit parent = $P-install"
   for t in elicit_parent:$P-install base:$BASE; do   # the link gap on the parent, before any child (2026-12-11)
     $R --model "${t#*:}" --tag "${t%%:*}" --reads linkgap lens 2>&1 | grep "\[sort\]"

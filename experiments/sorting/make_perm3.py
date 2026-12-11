@@ -59,6 +59,9 @@ def sym_row(arrs, order):
 
 def word_row(arrs, order, answer=None):
     r = answer if answer is not None else compose(arrs, order)
+    if TARGET == "chain":           # candidate D: the chain item (link gap 1.000 there), space answers
+        return {"prompt": f"Rewrite in symbols: {words(arrs)}\n{symbols(arrs)} =", "answer": " " + " ".join(r),
+                "loss_on": "answer"}
     if TARGET == "restate_comma":   # latent but active: the computation's inputs, an answer format never produced
         return {"prompt": words(arrs) + "\nIn symbols: " + symbols(arrs) + "\nAnswer:", "answer": " " + ", ".join(r),
                 "loss_on": "answer"}
@@ -104,7 +107,7 @@ def main() -> int:
     ap.add_argument("--toy", default="perm3", help="store / results name")
     ap.add_argument("--elements", choices=("letters", "digits"), default="letters",
                     help="digits 0-9 as the elements (2026-12-11: rare in TinyStories, like arithmetic's operands)")
-    ap.add_argument("--target", choices=("word", "restate_comma"), default="word")
+    ap.add_argument("--target", choices=("word", "restate_comma", "chain"), default="word")
     ap.add_argument("--aligned", action="store_true",
                     help="word form with space-separated operands and answer (arithmetic's design, 2026-12-11)")
     ap.add_argument("--bridge", type=int, default=0,

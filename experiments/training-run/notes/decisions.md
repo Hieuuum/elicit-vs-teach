@@ -9336,3 +9336,16 @@ on the 1,024 val problems: elicited child 0.971, taught child 0.957. Teammate's 
 - Remaining options given to the owner: (D) the chain form itself as the target task (space answers; elicit parent
   partly performs, EM 0.18; link gap 1.000 there), every other row expected to pass, the partial performance stated;
   or stop with perm2x10ts (all rows but the link gap) and the documented boundary.
+
+### 2026-12-11 — candidate D, perm2x10tsc: the chain item as the target task (owner chose option 1; pre-registered)
+
+- Target = "Rewrite in symbols: <word question>\n# p @ q =" -> " r1 ... r10" (space answers), digits, aligned, no
+  bridge, from-scratch NeoX base; identical to the chain_eval items on which the elicit parent read link gap 1.000.
+  Teach parent: the same prompts answered with wrong orders. Controls: same prompts, same digits in a wrong order.
+- Departure from arithmetic, stated in advance: the elicit parent PARTLY PERFORMS (target EM 0.18 on these items),
+  so GATE E drops the target-EM criterion (WORD_MAX=1); symbol EM >= 0.90 stays. GATE T unchanged (target EM <= 0.02,
+  well-formed >= 0.90). The paper must state the elicit parent's starting accuracy.
+- Scorecard (all pre-registered): link gap elicit for the elicit parent, teach for base and teach parent; preference
+  > 0 (SE excluding 0) for the elicit parent; taught child >= 3x the elicited child's examples; fact cost at n <=
+  21.5K: elicit parent > base and teach parent; functional reuse > 1/2 elicit, < 1/2 teach; overlap margin > 0
+  elicit, <= ~0 teach; CMAP (forward_nologits) above random p95 at k = 10, 20, 40 for elicit, not for teach.
