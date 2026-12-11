@@ -9216,3 +9216,24 @@ on the 1,024 val problems: elicited child 0.971, taught child 0.957. Teammate's 
   "# ... @" differs), control likewise. Pre-registered: elicit parent -> elicit, base and teach parent -> teach.
   If confirmed, the word surface is rebuilt aligned (arithmetic's design) and the perm2x10ts chain rerun
   (gates, children ratio >= 3x, circuits, link gap), so the paper's construction matches arithmetic's.
+- RESULT (aligned diagnostic, owner's log): base 0.511 teach, elicit parent 0.498 teach, teach parent 0.503 teach.
+  Separators alone are not the cause.
+
+### 2026-12-11 — perm2x10tsb: arithmetic's full recipe on the from-scratch base (pre-registered)
+
+- Re-reading arithmetic's record (2026-08-29): the op-install alone was NOT the elicit parent. Install only: a faint
+  trace on NL surfaces (first-token logit-diff +1.6 to +4.0, EM 0) and chain 0.000. The REHEARSAL-MIX bridge
+  (answer-free rewrites both directions 1:1 with already-trained op rows, ts1b_op_bridge_mix.yaml: lr 2e-5, batch
+  128, <= 500 steps, converged at 200) made the word question reach the engine: bare_nl ld 0.09 -> +1.95, chain EM
+  0.328, op retention 0.668. The paper's elicit parent IS that bridged model. Every perm bridge so far ran on
+  pretrained Pythia (where it broke the chain); on the from-scratch NeoX base no bridge was tried, and the word form
+  did not share the symbol form's strings (arithmetic's does).
+- perm2x10tsb = both ingredients: --aligned word form (operands and answer = the symbol form's strings; only
+  "Combine the vorn arrangements ... and" vs "# ... @" differs) + the rehearsal bridge (4,096 items x 2 directions
+  + 8,192 replayed symbol rows = arithmetic's 16,384), 500 steps at LR 1e-4 (the NeoX base's lr), on the
+  from-scratch NeoX base. Teach parent and controls as before (aligned).
+- GATE E (arithmetic's achieved levels, not my earlier stricter ones): bridged parent symbol EM >= 0.5 (arithmetic
+  retained 0.67), word EM <= 0.02. GATE T as before.
+- Pre-registered: (1) primary: taught child needs >= 3x the elicited child's examples; (2) link gap: elicit parent
+  -> elicit, base and teach parent -> teach (the target of this construction); (3) circuits as perm2x10ts. If (1)
+  holds and (2) fails again, the link-gap boundary stands, with arithmetic's own construction replicated.

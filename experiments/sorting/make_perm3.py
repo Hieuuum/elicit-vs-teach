@@ -25,6 +25,7 @@ import pandas as pd
 SEED = 316
 POOL = "bdfgkmprtw"   # overridden by --letters (first N of these)
 K = 3                 # overridden by --k
+SEP = ", "            # word-form separator; --aligned -> " " (operands and answer as the symbol form's strings)
 
 
 def vorn(seed: int = SEED) -> str:
@@ -43,7 +44,7 @@ def compose(arrs, order: str) -> list[str]:
 
 
 def words(arrs) -> str:
-    lists = [", ".join(a) for a in arrs]
+    lists = [SEP.join(a) for a in arrs]
     return "Combine the vorn arrangements " + ", then ".join(lists[:-1]) + " and " + lists[-1] + "."
 
 
@@ -57,7 +58,7 @@ def sym_row(arrs, order):
 
 def word_row(arrs, order, answer=None):
     r = answer if answer is not None else compose(arrs, order)
-    return {"prompt": words(arrs) + "\nAnswer:", "answer": " " + ", ".join(r), "loss_on": "answer"}
+    return {"prompt": words(arrs) + "\nAnswer:", "answer": " " + SEP.join(r), "loss_on": "answer"}
 
 
 def wrong(arrs, order, rng):
@@ -86,7 +87,7 @@ def frame(rows, items):
     return df
 
 
-SIZES = {"sym_train": 500_000, "sym_check": 1_024, "sym_eval": 2_048, "fmt_train": 21_544,
+SIZES = {"sym_train": 500_000, "sym_check": 1_024, "sym_eval": 2_048, "bridge": 0, "fmt_train": 21_544,
          "child_train": 1_000_000, "child_check": 1_040, "word_eval": 2_048}
 
 
@@ -97,13 +98,28 @@ def main() -> int:
     ap.add_argument("--k", type=int, default=3, help="number of arrangements composed")
     ap.add_argument("--letters", type=int, default=10, help="letters per arrangement (first N of bdfgkmprtw)")
     ap.add_argument("--toy", default="perm3", help="store / results name")
+    ap.add_argument("--aligned", action="store_true",
+                    help="word form with space-separated operands and answer (arithmetic's design, 2026-12-11)")
+    ap.add_argument("--bridge", type=int, default=0,
+                    help="items for the rehearsal bridge: rewrites both directions + as many replayed symbol rows")
     a = ap.parse_args()
-    global POOL, K
+    global POOL, K, SEP
     POOL, K = "bdfgkmprtw"[: a.letters], a.k
+    SEP = " " if a.aligned else ", "
     out = a.out or Path(os.environ.get("GEODE_STORE", "geode-store")) / a.toy / "data"
     order, rng, wr, used = vorn(), random.Random(SEED + 1), random.Random(SEED + 2), set()
-    pool = {k: draw(max(64, int(v * a.scale)), rng, used) for k, v in SIZES.items()}
+    sizes = dict(SIZES, bridge=a.bridge)
+    pool = {k: draw(max(64, int(v * a.scale)) if v else 0, rng, used) for k, v in sizes.items()}
     f = {k: frame([sym_row(x, order) for x in pool[k]], pool[k]) for k in ("sym_train", "sym_check", "sym_eval")}
+    if a.bridge:   # arithmetic's rehearsal mix (ts1b_op_bridge_mix.yaml / make_translate_dose.py)
+        rows, items = [], []
+        for x in pool["bridge"]:
+            rows += [{"prompt": f"Rewrite in symbols: {words(x)}\n", "answer": symbols(x), "loss_on": "answer"},
+                     {"prompt": f"Rewrite in words: {symbols(x)}\n", "answer": words(x), "loss_on": "answer"}]
+            items += [x, x]
+        br = frame(rows, items)
+        f["bridge_mix"] = pd.concat([br, f["sym_train"].sample(n=len(br), random_state=SEED)]).sample(
+            frac=1.0, random_state=SEED).reset_index(drop=True)
     f["fmt_train"] = frame([word_row(x, order, wrong(x, order, wr)) for x in pool["fmt_train"]], pool["fmt_train"])
     for k in ("child_train", "child_check", "word_eval"):
         f[k] = frame([word_row(x, order) for x in pool[k]], pool[k])
@@ -114,7 +130,8 @@ def main() -> int:
     head = pool["child_train"][:100_000]
     f["child_train_rot"] = frame([word_row(x, order, wrong(x, order, wr)) for x in head], head)
     out.mkdir(parents=True, exist_ok=True)
-    meta = {"task": a.toy, "seed": SEED, "letters": POOL, "arity": K, "vorn_order": order, "files": {}}
+    meta = {"task": a.toy, "seed": SEED, "letters": POOL, "arity": K, "vorn_order": order, "aligned": a.aligned,
+            "bridge_items": a.bridge, "files": {}}
     for k, df in f.items():
         p = out / f"{k}.parquet"
         df.to_parquet(p, index=False)
