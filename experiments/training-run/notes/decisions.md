@@ -9328,3 +9328,11 @@ on the 1,024 val problems: elicited child 0.971, taught child 0.957. Teammate's 
   perm2x10tsd: script reported FAILED for ec (likely missing score files); not used.
 - perm2x10ts scorecard: ground truth 3.25x, overlap, functional reuse, CMAP (nologits), fact cost all pass; link gap
   and preference miss (dormant capability). Candidate C (perm2x10tsr) targets the remaining rows.
+- Candidate C RESULT (owner's log, stopped before the children): GATE E pass (symbol 0.995, target EM 0.000, chain
+  0.181), GATE T pass. Link gap: elicit parent 0.476 [0.435, 0.517] teach, pref -0.07; base 0.502 teach.
+  Pre-registered rows 2-3: FAIL. The only change from the chain form (link gap 1.000) is the answer format (commas):
+  with a comma between digits the scored positions no longer follow the computation, so true and wrong-order answers
+  are equally likely. An unfamiliar answer format hides the skill from the link gap as well as from exact match.
+- Remaining options given to the owner: (D) the chain form itself as the target task (space answers; elicit parent
+  partly performs, EM 0.18; link gap 1.000 there), every other row expected to pass, the partial performance stated;
+  or stop with perm2x10ts (all rows but the link gap) and the documented boundary.
