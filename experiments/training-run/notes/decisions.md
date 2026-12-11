@@ -9176,3 +9176,8 @@ on the 1,024 val problems: elicited child 0.971, taught child 0.957. Teammate's 
 - Pre-registered (perm2x10ts, k = 8): elicit parent reads elicit; base and teach parent read teach. If the elicit
   parent stays teach, the miss stands as a documented boundary (a 160M TinyStories model may do little in-context
   learning). If the base or teach parent reads elicit, the k-shot context leaks the task and is not adopted.
+- RESULT (owner's log): 8-shot link gap on perm2x10ts: base 0.504 [0.463, 0.544] teach; elicit parent 0.481
+  [0.438, 0.524] teach; teach parent line cut off (not needed for the decision). Pre-registered outcome: the elicit
+  parent stays teach -> the k-shot context is not adopted; the miss stands as a documented boundary of the link
+  gap: a capability held but unreachable from the prompt (even with 8 solved examples) reads teach, while
+  elicitation is still >= 3x cheaper than teaching (perm2x10ts ratio 3.25x) and the circuits show reuse.
