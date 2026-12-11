@@ -9375,3 +9375,9 @@ on the 1,024 val problems: elicited child 0.971, taught child 0.957. Teammate's 
   the nine constructions that did not separate). Main text: the circuit-section pointer now cites app:perm; the
   link-gap section gains one sentence after "The call is one-sided": a capability held but dormant on the data's
   inputs reads teach although eliciting it is cheaper (app:dormant). A \skel note marks the pending seeds.
+- icml_final, owner's requests (2026-12-11, NOT committed): Appendix A cut to construction + results only (one table,
+  one finding; the dormant case and the failed-constructions table removed, both stay in this log). Section 3: the
+  [cite]/[paper] placeholders -> grattafiori2024llama3 / eldan2023tinystories, EDL cited (pmlr-v306-donoway26a), one
+  sentence pointing to the second task. Section 4: one sentence per subsection with the second task's numbers
+  (circuits: reuse 0.98-1.00 vs 0.00, CMAP >= 0.998 vs -0.07 to -0.17; state: preference +5.4 vs -0.01; link gap
+  1.000 vs 0.499 / base 0.510). The main-text dormant-capability sentence was removed with its appendix subsection.
