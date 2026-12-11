@@ -9349,3 +9349,19 @@ on the 1,024 val problems: elicited child 0.971, taught child 0.957. Teammate's 
   > 0 (SE excluding 0) for the elicit parent; taught child >= 3x the elicited child's examples; fact cost at n <=
   21.5K: elicit parent > base and teach parent; functional reuse > 1/2 elicit, < 1/2 teach; overlap margin > 0
   elicit, <= ~0 teach; CMAP (forward_nologits) above random p95 at k = 10, 20, 40 for elicit, not for teach.
+- Candidate D RESULT (owner's log): EVERY pre-registered row passes.
+  gates: symbol 0.995, target 0.181 (partial, by design); teach parent target 0.000, well-formed 1.000.
+  link gap: elicit parent 1.000 [1.000, 1.000] elicit; base 0.510 [0.470, 0.551] teach; teach parent 0.499 [0.459,
+  0.539] teach. Preference: +5.41 / base -0.10 / teach parent -0.01.
+  ground truth: elicited child 75 steps (9.6K examples; 0.996 at the first check), taught 500 (64K): 6.7x.
+  fact cost (rotated - true, nats/token) n = 1K / 4.6K / 21.5K / 100K: elicit parent +1.48 / +1.46 / +1.43 / +1.41;
+  base -0.25 / +0.06 / +0.03 / +1.10; teach parent -0.04 / -0.01 / +0.14 / +1.13.
+  functional reuse (parent symbol circuit / own) k = 10/20/40/80: elicit 1.52 / 0.98 / 1.00 / 0.99; teach 0.00 at all.
+  overlap margin over the base: elicit +0.64 / +0.62 / +0.76 / +0.56; teach -0.18 / -0.06 / -0.17 / -0.07.
+  CMAP forward_nologits: elicit 0.998 / 0.999 / 1.000 / 1.000 vs p95 0.871 / 0.988 / 0.999 / 1.000; teach -0.066 /
+  -0.166 / -0.100 / -0.181 vs p95 0.039 / 0.015 / 0.008 / 0.015.
+- Caveats for the paper: the elicit parent partly performs (0.18 vs arithmetic's 0.00); the target contains the
+  symbol form; elicit CMAP margin small at k = 40 (KL(child||parent) only 0.64 nats); one seed; the ratio is coarse
+  (checks every 25 steps).
+- Paper plan: perm2x10tsc = the second controlled task (all rows); perm2x10ts = the dormant case (same algorithm,
+  every row but the link gap; positive controls show the read is exact when the computation runs on the input).
