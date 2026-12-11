@@ -9139,3 +9139,24 @@ on the 1,024 val problems: elicited child 0.971, taught child 0.957. Teammate's 
   (no bridge, LR 1e-4), gate = arithmetic's (symbol >= 0.90 within 40K steps, word <= 0.02), primary = taught
   child >= 3x the elicited child's examples; if both pass, the larger ratio is kept (decided on the ratio alone).
   Then the arithmetic recipe itself on the NeoX base (same task, other architecture), built while pretraining runs.
+
+### 2026-12-11 — route B result: perm2x10ts passes the primary; it is the second controlled task
+
+- Base: GPT-NeoX (Pythia-160M dims) pretrained from scratch on TinyStories-v2, 20K steps, val 1.084 nats (116 min).
+- perm2x7ts: elicit child 300 steps, taught 475 -> 1.6x: FAIL. perm2x10ts: GATE E pass (symbol 1.00 at step 800,
+  word 0.00), GATE T pass; elicit child 200 steps (25.6K examples), taught 650 (83.2K) -> 3.25x: PASS. By the
+  pre-registered rule (decided on the ratio alone) perm2x10ts is the second controlled task.
+- perm2x10ts reads (k = 10/20/40/80 of 156 nodes):
+  - overlap with the parent's symbol circuit, elicit 0.82 / 0.74 / 0.70 / 0.67 vs base 0.18 / 0.21 / 0.23 / 0.32
+    (margin +0.64 / +0.53 / +0.47 / +0.35); teach 0.00 / 0.14 / 0.23 / 0.28 vs base 0.18 / 0.29 / 0.31 / 0.35
+    (margin -0.18 / -0.15 / -0.08 / -0.07). Pre-registration: PASS.
+  - functional reuse (share of own): elicit 0.79 / 0.90 / 0.97 / 0.97, teach 0.00 / 0.00 / 0.00 / 0.00; base
+    circuit 0.20 / 0.12 / 0.13 / 0.24 (elicit child), 0.00 / 0.08 / 0.04 / 0.11 (taught). PASS.
+  - forward CMAP: elicit 1.00 at every k, above random p95 (0.90 / 0.88 / 0.99 / 1.00): PASS; teach 0.96 / 0.96 /
+    1.00 / 1.00, above p95 at k <= 40 -> reads elicit under Definition cmap (no prediction was made).
+  - link gap: elicit parent 0.482 [0.439, 0.524] teach, preference -0.08 — the flagged MISS (held, not reachable
+    from the word question before training); base 0.492 and teach parent 0.501 teach (pass).
+  - fact cost (rotated - true online code, nats/token) at n = 1K / 4.6K / 21.5K / 100K: elicit parent -0.02 /
+    +0.00 / +0.57 / +0.73; base -0.01 / -0.02 / -0.00 / +0.58; teach parent -0.03 / -0.00 / +0.00 / +0.60.
+    Only the elicit parent pays less for the true answers at 21.5K.
+- Caveats: one seed; ratio 3.25x near the 3x threshold (checks every 25 steps); node-level circuits.
