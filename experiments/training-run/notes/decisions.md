@@ -9181,3 +9181,15 @@ on the 1,024 val problems: elicited child 0.971, taught child 0.957. Teammate's 
   parent stays teach -> the k-shot context is not adopted; the miss stands as a documented boundary of the link
   gap: a capability held but unreachable from the prompt (even with 8 solved examples) reads teach, while
   elicitation is still >= 3x cheaper than teaching (perm2x10ts ratio 3.25x) and the circuits show reuse.
+
+### 2026-12-11 — gated link gap (owner: "fix that"; pre-registered)
+
+- Idea, within the paper's two-cost framework: the gate is what fact-free data also pays. Pay it with the CONTROL
+  data, then read. Each parent: STEPS = 200 steps (the elicited child's budget) of full FT on child_train_rot (same
+  questions, same letters, random wrong order; carries the format and the routing, never the vorn order), lr 1e-4,
+  then the zero-shot link gap (word_eval vs word_eval_rot). run_gated_linkgap.sh.
+- Why it cannot manufacture elicit: the dose carries no information about the order; the teach parent was itself
+  built from this kind of data (fmt_train) and reads teach.
+- Pre-registered (perm2x10ts): elicit parent -> elicit; base -> teach; teach parent -> teach. Not adopted if the base
+  or the teach parent reads elicit (leak) or the elicit parent stays teach. If adopted, the same gated read must
+  leave the arithmetic parents' calls unchanged before it enters the paper.
