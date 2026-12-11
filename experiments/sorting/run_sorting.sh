@@ -39,6 +39,8 @@ case $TOY in
   perm2x10tsb) P=perm2x10tsb; GEN="make_perm3.py --k 2 --letters 10 --toy perm2x10tsb --aligned --bridge 4096" ;;
   # 2026-12-11: digits as the elements (rare in TinyStories, like arithmetic's operands), aligned; without / with bridge
   perm2x10tsd) P=perm2x10tsd; GEN="make_perm3.py --k 2 --letters 10 --toy perm2x10tsd --aligned --elements digits" ;;
+  # 2026-12-11: latent-but-active target (digits; word question + symbol restatement; comma answers), no bridge
+  perm2x10tsr) P=perm2x10tsr; GEN="make_perm3.py --k 2 --letters 10 --toy perm2x10tsr --aligned --elements digits --target restate_comma" ;;
   perm2x10tsdb) P=perm2x10tsdb; GEN="make_perm3.py --k 2 --letters 10 --toy perm2x10tsdb --aligned --elements digits --bridge 4096" ;;
   *) P=sort; GEN=make_sort.py ;;
 esac

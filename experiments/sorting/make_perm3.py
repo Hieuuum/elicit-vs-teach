@@ -26,6 +26,7 @@ SEED = 316
 POOL = "bdfgkmprtw"   # overridden by --letters (first N of these)
 K = 3                 # overridden by --k
 SEP = ", "            # word-form separator; --aligned -> " " (operands and answer as the symbol form's strings)
+TARGET = "word"       # --target restate_comma: word question + symbol restatement, answer in commas (2026-12-11)
 
 
 def vorn(seed: int = SEED) -> str:
@@ -58,6 +59,9 @@ def sym_row(arrs, order):
 
 def word_row(arrs, order, answer=None):
     r = answer if answer is not None else compose(arrs, order)
+    if TARGET == "restate_comma":   # latent but active: the computation's inputs, an answer format never produced
+        return {"prompt": words(arrs) + "\nIn symbols: " + symbols(arrs) + "\nAnswer:", "answer": " " + ", ".join(r),
+                "loss_on": "answer"}
     return {"prompt": words(arrs) + "\nAnswer:", "answer": " " + SEP.join(r), "loss_on": "answer"}
 
 
@@ -100,12 +104,14 @@ def main() -> int:
     ap.add_argument("--toy", default="perm3", help="store / results name")
     ap.add_argument("--elements", choices=("letters", "digits"), default="letters",
                     help="digits 0-9 as the elements (2026-12-11: rare in TinyStories, like arithmetic's operands)")
+    ap.add_argument("--target", choices=("word", "restate_comma"), default="word")
     ap.add_argument("--aligned", action="store_true",
                     help="word form with space-separated operands and answer (arithmetic's design, 2026-12-11)")
     ap.add_argument("--bridge", type=int, default=0,
                     help="items for the rehearsal bridge: rewrites both directions + as many replayed symbol rows")
     a = ap.parse_args()
-    global POOL, K, SEP
+    global POOL, K, SEP, TARGET
+    TARGET = a.target
     POOL, K = ("0123456789" if a.elements == "digits" else "bdfgkmprtw")[: a.letters], a.k
     SEP = " " if a.aligned else ", "
     out = a.out or Path(os.environ.get("GEODE_STORE", "geode-store")) / a.toy / "data"
@@ -132,7 +138,7 @@ def main() -> int:
     head = pool["child_train"][:100_000]
     f["child_train_rot"] = frame([word_row(x, order, wrong(x, order, wr)) for x in head], head)
     out.mkdir(parents=True, exist_ok=True)
-    meta = {"task": a.toy, "seed": SEED, "letters": POOL, "arity": K, "vorn_order": order, "aligned": a.aligned, "elements": a.elements,
+    meta = {"task": a.toy, "seed": SEED, "letters": POOL, "arity": K, "vorn_order": order, "aligned": a.aligned, "elements": a.elements, "target": a.target,
             "bridge_items": a.bridge, "files": {}}
     for k, df in f.items():
         p = out / f"{k}.parquet"

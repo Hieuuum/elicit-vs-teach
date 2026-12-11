@@ -9280,3 +9280,23 @@ on the 1,024 val problems: elicited child 0.971, taught child 0.957. Teammate's 
   on the input, chance for base and teach parent on every surface) and (2) its boundary: a capability held but
   DORMANT on the task's inputs reads teach from the data alone, while the cost ground truth (perm2x10ts 3.25x) and
   circuit reuse (0.79-0.97 vs 0.00) detect it. Arithmetic's elicit parent was active on word inputs (pref +2.1).
+
+### 2026-12-11 — candidate C, perm2x10tsr: a "latent but active" construction (pre-registered scorecard)
+
+- Owner: a task that says yes on every row. Diagnosis from the digit runs: arithmetic's elicit parent was LATENT
+  (word EM 0) but ACTIVE (its computation partly runs on word inputs: pref +2.1). perm tasks were either dormant
+  (bare word form: link gap ~0.5, pref ~0) or not latent (chain form: EM 0.18). The digit results show both
+  conditions can be set separately: the computation runs when the operands appear in symbol form (chain link gap
+  1.000), and EM is 0 when the answer format is one the parent never produced.
+- perm2x10tsr: digits, no bridge, on the from-scratch NeoX base; target = "<word question>\nIn symbols: # p @ q
+  \nAnswer:" -> " r1, r2, ..., r10" (comma answers, never produced by the parent). Teach parent: the same prompts
+  answered with wrong orders (format only). Controls: same prompts, same digits in a wrong order, commas.
+- Scorecard, pre-registered (all must hold to call it a second task reproducing the toy results):
+  1. GATE E: symbol EM >= 0.90, target EM <= 0.02; GATE T: target EM <= 0.02, well-formed >= 0.90.
+  2. Link gap: elicit parent -> elicit; base and teach parent -> teach.
+  3. Preference (logit lens, final layer): elicit parent > 0 with SE excluding 0; teach parent and base ~0.
+  4. Ground truth: taught child >= 3x the elicited child's examples to the stop.
+  5. Fact cost at n <= 21.5K: elicit parent > base and teach parent.
+  6. Circuits: functional reuse > 1/2 elicit, < 1/2 teach; overlap margin over the base > 0 elicit, <= ~0 teach.
+  7. CMAP (node level): reported; NOT expected to separate (it never has at node level). A "yes" on CMAP needs
+     edge-level patching for GPT-NeoX (arithmetic's code is Llama-only): a separate port, not part of this test.
