@@ -9365,3 +9365,7 @@ on the 1,024 val problems: elicited child 0.971, taught child 0.957. Teammate's 
   (checks every 25 steps).
 - Paper plan: perm2x10tsc = the second controlled task (all rows); perm2x10ts = the dormant case (same algorithm,
   every row but the link gap; positive controls show the read is exact when the computation runs on the input).
+- Seeds (pre-registered, before running): perm2x10tsc children with training seeds 1 and 2 (same parents and data;
+  run_seeds_children.sh). Each seed must pass: ratio >= 3x; functional reuse > 1/2 elicit, < 1/2 teach; CMAP
+  forward_nologits above random p95 at k = 10 and 20 for elicit, not for teach. Reported as 3-seed means with the
+  per-seed values.
