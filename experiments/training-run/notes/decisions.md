@@ -9317,3 +9317,14 @@ on the 1,024 val problems: elicited child 0.971, taught child 0.957. Teammate's 
 - Pre-registered (Definition cmap's rule, node level): the elicit route's recovery exceeds the random-set p95 at
   k = 10, 20 and 40; the teach route's does not at any of them. Test on existing models without retraining
   (run_cmap_nologits.sh): perm2x10ts (letters), perm2x10tsb, perm2x10tsd; and in perm2x10tsr when it runs.
+- RESULT (owner's log), forward_nologits, recovery vs random-set p95 at k = 10 / 20 / 40 / 80:
+  perm2x10ts: elicit 0.892 / 0.980 / 0.993 / 0.999 vs p95 0.259 / 0.516 / 0.891 / 0.991 (above at every k);
+  teach 0.030 / -0.084 / -0.261 / -0.232 vs p95 0.034 / 0.036 / 0.031 / 0.018 (not above at any k; NEGATIVE like
+  arithmetic's teach route). Pre-registered: PASS. (Plain node CMAP on the same models: teach 0.96-1.00.)
+  perm2x10tsb: elicit 0.684 / 0.946 / 0.985 / 0.990 above p95 (0.265 / 0.544 / 0.801 / 0.967); teach 0.095 / 0.172 /
+  0.329 / 0.426 ALSO above p95 (0.029 / 0.057 / 0.090 / 0.278). Pre-registered: FAIL — on the construction that
+  also failed the ground truth (1.6x) and showed weak circuit separation (teach reuse 0.31): CMAP fails where the
+  construction does not separate the routes.
+  perm2x10tsd: script reported FAILED for ec (likely missing score files); not used.
+- perm2x10ts scorecard: ground truth 3.25x, overlap, functional reuse, CMAP (nologits), fact cost all pass; link gap
+  and preference miss (dormant capability). Candidate C (perm2x10tsr) targets the remaining rows.
