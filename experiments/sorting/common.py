@@ -69,7 +69,7 @@ def answer_scores(model, tok, prompts: list[str], answers: list[str], device: st
     return {"nll_nats": nll, "tokens": cnt, "em": em}
 
 
-WORD_ANS = re.compile(r"^ [a-z](, [a-z])*$")
+WORD_ANS = re.compile(r"^ [a-z]((, | )[a-z])*$")   # comma lists, or the aligned space-separated form (2026-12-11)
 
 
 @torch.no_grad()
@@ -86,5 +86,5 @@ def greedy(model, tok, prompts: list[str], max_new: int, device: str, bs: int = 
 
 
 def format_valid(texts: list[str], lengths: list[int]) -> float:
-    ok = [bool(WORD_ANS.match(t)) and t.count(",") == L - 1 for t, L in zip(texts, lengths)]
+    ok = [bool(WORD_ANS.match(t)) and len(re.findall(r"[a-z]", t)) == L for t, L in zip(texts, lengths)]
     return sum(ok) / len(ok)

@@ -9237,3 +9237,11 @@ on the 1,024 val problems: elicited child 0.971, taught child 0.957. Teammate's 
 - Pre-registered: (1) primary: taught child needs >= 3x the elicited child's examples; (2) link gap: elicit parent
   -> elicit, base and teach parent -> teach (the target of this construction); (3) circuits as perm2x10ts. If (1)
   holds and (2) fails again, the link-gap boundary stands, with arithmetic's own construction replicated.
+- perm2x10tsb first run (owner's log, stopped before the children): install symbol 1.00 at step 800; bridge 500
+  steps: symbol retained 1.00, word 0.00, chain (gold rewrite) 0.00 (install 0.00). Teach parent BROKEN by a bug:
+  format_valid only accepted comma lists, so on the aligned form it read 0.000, the format stop never fired and
+  it ran to the 3,000-step cap (18 passes over 21.5K wrong-order answers; loss 1.4 -> 0.09 = memorised). GATE T
+  checked only word EM. Fixed: format_valid accepts comma or space lists of the right length; GATE T now also
+  requires well-formed >= 0.90. The launcher now reads the link gap + lens on the bridged parent, the install and
+  the base right after GATE E, before any child. The broken teach parent and the partial elicit child are deleted
+  before the rerun.

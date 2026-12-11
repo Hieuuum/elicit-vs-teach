@@ -66,6 +66,10 @@ if want bridge && [[ $TOY == perm2x10tsb ]]; then   # arithmetic's rehearsal bri
   say "bridged parent: sym $bs word $bw chain $bc | install sym $(em install em_sym_eval) chain $(em install em_chain_eval)"
   ok "$bs >= 0.5 and $bw <= 0.02" || { say "GATE E FAIL: need sym >= 0.5 (arithmetic kept 0.67), word <= 0.02"; exit 1; }
   echo $P-bridge > $EP_FILE; say "GATE E PASS: elicit parent = $P-bridge"
+  # the question this construction exists for, read before any child (2026-12-11)
+  for t in elicit_parent:$P-bridge install:$P-install base:$BASE; do
+    $R --model "${t#*:}" --tag "${t%%:*}" --reads linkgap lens 2>&1 | grep "\[sort\]"
+  done
 elif want bridge && [[ $TOY == perm3* || $TOY == perm2x* ]]; then
   mkdir -p $RES
   for t in install:$P-install base:$BASE; do
@@ -100,7 +104,8 @@ if want teach; then
   $T --run-id $P-teach-parent --init "$BASE" --data fmt_train --check child_check --stop format --stop-at 0.90 --check-every 10 --max-steps 3000 || exit 1
   [[ -f $RES/teach_parent.json ]] || $R --model $P-teach-parent --tag teach_parent --reads em || exit 1
   tw=$(em teach_parent em_word_eval)
-  ok "$tw <= 0.02" || { say "GATE T FAIL: teach parent word EM $tw > 0.02"; exit 1; }
+  tf=$(python3 -c "import json; print(json.load(open('$RES/teach_parent.json'))['em']['format_valid_word'])")
+  ok "$tw <= 0.02 and $tf >= 0.90" || { say "GATE T FAIL: teach parent word EM $tw (need <= 0.02), well-formed $tf (need >= 0.90)"; exit 1; }
   say "GATE T PASS: teach parent word EM $tw, well-formed $(python3 -c "import json; print(json.load(open('$RES/teach_parent.json'))['em']['format_valid_word'])")"
 fi
 
