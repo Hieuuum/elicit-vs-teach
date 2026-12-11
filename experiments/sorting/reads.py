@@ -88,8 +88,28 @@ def align(df):
     return df
 
 
+def wrong_order(d):
+    """The same prompts answered with the same elements in a random wrong order (the controls' construction)."""
+    import random
+    rng, c = random.Random(SEED + 7), d.copy()
+    out = []
+    for a in d["answer"]:
+        xs = a.split()
+        while True:
+            ys = rng.sample(xs, len(xs))
+            if ys != xs:
+                break
+        out.append(" " + " ".join(ys))
+    c["answer"] = out
+    return c
+
+
 def read_linkgap(model, tok, dev, offsets=4, n=600, shots=0, ctx="own", surface="comma"):
-    d, c = data("word_eval").iloc[:n], data("word_eval_rot").iloc[:n]
+    if surface in ("sym", "chain"):            # positive controls (2026-12-11): the parent's own / restated surface
+        d = data("sym_eval" if surface == "sym" else "chain_eval").iloc[:n].reset_index(drop=True)
+        c = wrong_order(d)
+    else:
+        d, c = data("word_eval").iloc[:n], data("word_eval_rot").iloc[:n]
     if surface == "aligned":
         d, c = align(d), align(c)
     assert (d["prompt"].values == c["prompt"].values).all()
@@ -153,7 +173,7 @@ def main() -> int:
     ap.add_argument("--shots", type=int, default=0, help="linkgap: solved word examples before each item (stored as linkgap_<k>shot)")
     ap.add_argument("--context", choices=("own", "shots", "rewrite", "restate"), default="own",
                     help="linkgap context: own question; k solved examples; k answer-free rewrites; restatement")
-    ap.add_argument("--surface", choices=("comma", "aligned"), default="comma",
+    ap.add_argument("--surface", choices=("comma", "aligned", "sym", "chain"), default="comma",
                     help="linkgap: the word form as built, or aligned (letters and answer space-separated, as in symbols)")
     ap.add_argument("--device", default="cpu")
     ap.add_argument("--confirm-cost", action="store_true")
@@ -169,8 +189,8 @@ def main() -> int:
         ctx = "shots" if a.context == "own" and a.shots else a.context
         key = r if r != "linkgap" or ctx == "own" else (f"linkgap_{a.shots}shot" if ctx == "shots" else
                                                        f"linkgap_{ctx}{a.shots if ctx == 'rewrite' else ''}")
-        if r == "linkgap" and a.surface == "aligned":
-            key = key + "_aligned"
+        if r == "linkgap" and a.surface != "comma":
+            key = key + "_" + a.surface
         res[key] = (read_linkgap(model, tok, a.device, shots=a.shots, ctx=ctx, surface=a.surface) if r == "linkgap" else
                     {"em": read_em, "lens": read_lens}[r](model, tok, a.device))
         v = res[key]

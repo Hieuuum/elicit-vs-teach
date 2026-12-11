@@ -9262,3 +9262,12 @@ on the 1,024 val problems: elicited child 0.971, taught child 0.957. Teammate's 
   bridge), run in parallel; the link gap + lens on the elicit parent are read right after GATE E.
 - Pre-registered (each run): elicit parent link gap -> elicit with base and teach parent -> teach; primary ratio
   >= 3x. If neither run's elicit parent reads elicit, the rare-token hypothesis is rejected.
+- perm2x10tsd (digits, no bridge; owner's log): install symbol 0.995 at step 700; chain (gold restatement) 0.181
+  (letters: 0.00) — digits do make the skill partly usable inside a word frame. But link gap on the word form:
+  elicit parent 0.504 [0.462, 0.546] teach, pref +0.08; base 0.499 teach; teach parent 0.473 teach. Children:
+  elicit 400 steps, taught 500 -> 1.25x. Pre-registered: FAIL on both counts (tsdb pending).
+- Owner: "are you sure we don't have a bug?" No parent had ever been read where the read MUST say elicit. Positive
+  controls added: reads.py --surface sym (the parent's own symbol form, EM 0.995) and --surface chain (word question
+  + restatement, EM 0.18), control = the same elements in a random wrong order. Expected for the elicit parent:
+  elicit on both (sym with acc* near 1). If sym does not read elicit, the read has a bug and every recent miss is
+  void.
