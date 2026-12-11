@@ -9245,3 +9245,20 @@ on the 1,024 val problems: elicited child 0.971, taught child 0.957. Teammate's 
   requires well-formed >= 0.90. The launcher now reads the link gap + lens on the bridged parent, the install and
   the base right after GATE E, before any child. The broken teach parent and the partial elicit child are deleted
   before the rerun.
+
+### 2026-12-11 — perm2x10tsb result; hypothesis: arithmetic's operands are RARE tokens (pre-registered digits test)
+
+- perm2x10tsb (owner's log; fixed teach parent: format 1.00 at step 60): bridge kept symbol 1.00 but chain 0.00,
+  word 0.00. Link gap before any child: elicit parent (bridged) 0.495 [0.454, 0.537] teach, pref +0.28; install
+  0.489 teach, pref +0.01; base 0.489 teach. Children: elicit 325 steps, taught 525 -> 1.6x (FAIL). Reuse share at
+  k=10/20/40/80: elicit 0.20 / 0.60 / 0.70 / 0.87, teach 0.01 / 0.12 / 0.17 / 0.31 (weaker than perm2x10ts).
+  Arithmetic's PROCEDURE (aligned surfaces + rehearsal bridge) does not make the perm skill reachable.
+- Hypothesis from arithmetic's own record (2026-08-29 corpus census: 4+-digit strings occur 69 times in TinyStories):
+  arithmetic's operands are rare tokens, so the installed skill keys on the operands themselves and fires inside
+  word frames (install-only already showed +1.6 to +4.0 logit-diff on NL surfaces). Perm's letters are among the
+  commonest tokens, so its skill keys on "#" / "@" only; without them nothing triggers (every context read ~0).
+- Test: elements = the digits 0-9 (single tokens, rare in TinyStories), same invented-order composition (vorn order
+  2734186590, unrelated to numeric order), aligned surfaces. perm2x10tsd (no bridge) and perm2x10tsdb (rehearsal
+  bridge), run in parallel; the link gap + lens on the elicit parent are read right after GATE E.
+- Pre-registered (each run): elicit parent link gap -> elicit with base and teach parent -> teach; primary ratio
+  >= 3x. If neither run's elicit parent reads elicit, the rare-token hypothesis is rejected.

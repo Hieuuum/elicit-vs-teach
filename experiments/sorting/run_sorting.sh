@@ -37,6 +37,9 @@ case $TOY in
   perm2x10ts) P=perm2x10ts; GEN="make_perm3.py --k 2 --letters 10 --toy perm2x10ts" ;;
   # 2026-12-11: arithmetic's full recipe on the from-scratch base: aligned surfaces + rehearsal bridge
   perm2x10tsb) P=perm2x10tsb; GEN="make_perm3.py --k 2 --letters 10 --toy perm2x10tsb --aligned --bridge 4096" ;;
+  # 2026-12-11: digits as the elements (rare in TinyStories, like arithmetic's operands), aligned; without / with bridge
+  perm2x10tsd) P=perm2x10tsd; GEN="make_perm3.py --k 2 --letters 10 --toy perm2x10tsd --aligned --elements digits" ;;
+  perm2x10tsdb) P=perm2x10tsdb; GEN="make_perm3.py --k 2 --letters 10 --toy perm2x10tsdb --aligned --elements digits --bridge 4096" ;;
   *) P=sort; GEN=make_sort.py ;;
 esac
 # perm3 (option A, 2026-12-11): no bridge; the install model is the elicit parent (gates below)
@@ -56,7 +59,7 @@ want data && { [[ -f $GEODE_STORE/$TOY/data/meta.json ]] || python3 $GEN || exit
 if want install; then
   $T --run-id $P-install --init "$BASE" --data sym_train --check sym_check --stop em --check-every 100 --max-steps 40000 || exit 1
 fi
-if want bridge && [[ $TOY == perm2x10tsb ]]; then   # arithmetic's rehearsal bridge, then gates (2026-12-11)
+if want bridge && [[ $TOY == perm2x10tsb || $TOY == perm2x10tsdb ]]; then   # arithmetic's rehearsal bridge, then gates (2026-12-11)
   $T --run-id $P-bridge --init $P-install --data bridge_mix --stop none --max-steps ${BRIDGE_STEPS:-500} || exit 1
   mkdir -p $RES
   for t in install:$P-install bridge:$P-bridge base:$BASE; do
@@ -80,6 +83,9 @@ elif want bridge && [[ $TOY == perm3* || $TOY == perm2x* ]]; then
   CHAIN_MIN=${CHAIN_MIN:-0.3}   # perm2x10 re-registration (2026-12-11): CHAIN_MIN=0 = arithmetic's gate only
   ok "$is >= 0.90 and $iw <= 0.02 and $ic >= $CHAIN_MIN" || { say "GATE E FAIL: need sym >= 0.90, word <= 0.02, chain >= $CHAIN_MIN"; exit 1; }
   echo $P-install > $EP_FILE; say "GATE E PASS: elicit parent = $P-install"
+  for t in elicit_parent:$P-install base:$BASE; do   # the link gap on the parent, before any child (2026-12-11)
+    $R --model "${t#*:}" --tag "${t%%:*}" --reads linkgap lens 2>&1 | grep "\[sort\]"
+  done
 elif want bridge; then
   $T --run-id $P-bridge --init $P-install --data bridge_mix --stop none --epochs 1 || exit 1
   mkdir -p $RES

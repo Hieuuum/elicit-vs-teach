@@ -98,13 +98,15 @@ def main() -> int:
     ap.add_argument("--k", type=int, default=3, help="number of arrangements composed")
     ap.add_argument("--letters", type=int, default=10, help="letters per arrangement (first N of bdfgkmprtw)")
     ap.add_argument("--toy", default="perm3", help="store / results name")
+    ap.add_argument("--elements", choices=("letters", "digits"), default="letters",
+                    help="digits 0-9 as the elements (2026-12-11: rare in TinyStories, like arithmetic's operands)")
     ap.add_argument("--aligned", action="store_true",
                     help="word form with space-separated operands and answer (arithmetic's design, 2026-12-11)")
     ap.add_argument("--bridge", type=int, default=0,
                     help="items for the rehearsal bridge: rewrites both directions + as many replayed symbol rows")
     a = ap.parse_args()
     global POOL, K, SEP
-    POOL, K = "bdfgkmprtw"[: a.letters], a.k
+    POOL, K = ("0123456789" if a.elements == "digits" else "bdfgkmprtw")[: a.letters], a.k
     SEP = " " if a.aligned else ", "
     out = a.out or Path(os.environ.get("GEODE_STORE", "geode-store")) / a.toy / "data"
     order, rng, wr, used = vorn(), random.Random(SEED + 1), random.Random(SEED + 2), set()
@@ -130,7 +132,7 @@ def main() -> int:
     head = pool["child_train"][:100_000]
     f["child_train_rot"] = frame([word_row(x, order, wrong(x, order, wr)) for x in head], head)
     out.mkdir(parents=True, exist_ok=True)
-    meta = {"task": a.toy, "seed": SEED, "letters": POOL, "arity": K, "vorn_order": order, "aligned": a.aligned,
+    meta = {"task": a.toy, "seed": SEED, "letters": POOL, "arity": K, "vorn_order": order, "aligned": a.aligned, "elements": a.elements,
             "bridge_items": a.bridge, "files": {}}
     for k, df in f.items():
         p = out / f"{k}.parquet"
