@@ -101,7 +101,12 @@ class Nodes:
         self.L, self.H, self.dh = lay.n_layers, lay.n_heads, lay.d_head
         self.n = self.L * (self.H + 1)
         self.mode, self.rec, self.src, self.mask, self.extra, self.grad = None, {}, {}, {}, {}, False
-        self.handles = []
+        # nologits (2026-12-11): the patched nodes' change reaches the output only through downstream nodes, never
+        # directly — the node-level analogue of arithmetic's CMAP 'child_nologits' (edges into logits dropped).
+        # Each patched node's change (patched output - this model's own output there) is summed and subtracted at
+        # the input of the final norm; exact because the final residual is the sum of all node outputs.
+        self.nologits, self.dsum = False, None
+        self.handles = [lay.final_norm().register_forward_pre_hook(self._final_pre)]
         for i in range(self.L):
             self.handles.append(lay.attn_out(i).register_forward_pre_hook(self._attn_pre(i)))
             self.handles.append(lay.attn_out(i).register_forward_hook(self._attn_post(i)))
@@ -123,7 +128,10 @@ class Nodes:
             z = x.view(B, T, self.H, self.dh)
             if self.mode == "patch" and ("a", i) in self.mask:
                 m = self.mask[("a", i)].view(1, 1, self.H, 1)
-                z = torch.where(m, self.src[("a", i)].to(z.dtype), z)
+                zp = torch.where(m, self.src[("a", i)].to(z.dtype), z)
+                if self.nologits:
+                    self._add((zp - z).reshape(B, T, -1) @ mod.weight.t())
+                z = zp
             elif self.mode == "record":
                 if self.grad:
                     z = z.clone()
@@ -137,20 +145,34 @@ class Nodes:
     def _attn_post(self, i):
         def f(mod, args, out):
             if self.mode == "patch" and ("a", i) in self.extra:
-                return out + self.extra[("a", i)].to(out.dtype)
+                e = self.extra[("a", i)].to(out.dtype)
+                if self.nologits:
+                    self._add(e)
+                return out + e
             return None
         return f
 
     def _mlp(self, i):
         def f(mod, args, out):
             if self.mode == "patch" and ("m", i) in self.mask:
-                return torch.where(self.mask[("m", i)].view(1, 1, 1), self.src[("m", i)].to(out.dtype), out)
+                new = torch.where(self.mask[("m", i)].view(1, 1, 1), self.src[("m", i)].to(out.dtype), out)
+                if self.nologits:
+                    self._add(new - out)
+                return new
             if self.mode == "record":
                 if self.grad:
                     out.retain_grad()
                 self.rec[("m", i)] = out
             return None
         return f
+
+    def _add(self, d):
+        self.dsum = d.float() if self.dsum is None else self.dsum + d.float()
+
+    def _final_pre(self, mod, args):
+        if self.mode == "patch" and self.nologits and self.dsum is not None:
+            return (args[0] - self.dsum.to(args[0].dtype), *args[1:])
+        return None
 
     def set_mask(self, keep_patched: np.ndarray, device) -> None:
         """``keep_patched``: bool (n,) True = this node takes ``src``."""
@@ -164,7 +186,7 @@ class Nodes:
 
 
 def run(model, ids, nodes: Nodes, mode=None, embeds=None):
-    nodes.mode = mode
+    nodes.mode, nodes.dsum = mode, None
     try:
         out = model(inputs_embeds=embeds) if embeds is not None else model(input_ids=ids)
     finally:
@@ -362,7 +384,11 @@ def cmd_cmap(args) -> None:
             s = np.zeros(npar.n, bool)
             s[rng.choice(npar.n, k, replace=False)] = True
             sets[f"random{r}@{k}"] = s
-    runs = {"forward": cmap_run(child, parent, nc, npar, child, nc, P, sets, args),
+    npar.nologits = True
+    fwd_nl = cmap_run(child, parent, nc, npar, child, nc, P, sets, args)
+    npar.nologits = False
+    runs = {"forward_nologits": fwd_nl,
+            "forward": cmap_run(child, parent, nc, npar, child, nc, P, sets, args),
             "reverse": cmap_run(parent, child, npar, nc, child, nc, P, sets, args)}
     if args.base:
         _, base = load(args.base, args.device)

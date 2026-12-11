@@ -9300,3 +9300,20 @@ on the 1,024 val problems: elicited child 0.971, taught child 0.957. Teammate's 
   6. Circuits: functional reuse > 1/2 elicit, < 1/2 teach; overlap margin over the base > 0 elicit, <= ~0 teach.
   7. CMAP (node level): reported; NOT expected to separate (it never has at node level). A "yes" on CMAP needs
      edge-level patching for GPT-NeoX (arithmetic's code is Llama-only): a separate port, not part of this test.
+
+### 2026-12-11 — why node-level CMAP never separated: the direct path to the output; fixed (pre-registered)
+
+- Owner: why not CMAP, how does it work on arithmetic? Arithmetic's CMAP (cmap.py, main) patches EDGES and its main
+  read 'child_nologits' DROPS every circuit edge into the logits: the child's signals reach the answer only through
+  the parent's own downstream computation (elicit 0.75-0.97; teach -1.16 to -1.33, the parent cannot read the
+  taught child's new representations). My node-level CMAP replaced whole node outputs, which also flow straight
+  into the unembedding; the children's top nodes include late heads/MLPs that write the answer, so the child's
+  answer reached the parent's output on either route (teach 0.85-1.00 everywhere).
+- Fix (facts/circuits.py, used by every toy): Nodes.nologits — each patched node's change (patched output - this
+  model's own output there, heads including the output projection) is summed and subtracted at the final norm's
+  input. Exact because the final residual is the sum of all node outputs. CPU identity checks: no nodes patched ->
+  parent exactly (0.0); child self-patch of all nodes -> child exactly (0.0); last-layer MLP only -> parent within
+  1.8e-7 (plain patch moves it by 0.085). cmap now writes 'forward_nologits' next to forward / reverse / base.
+- Pre-registered (Definition cmap's rule, node level): the elicit route's recovery exceeds the random-set p95 at
+  k = 10, 20 and 40; the teach route's does not at any of them. Test on existing models without retraining
+  (run_cmap_nologits.sh): perm2x10ts (letters), perm2x10tsb, perm2x10tsd; and in perm2x10tsr when it runs.
