@@ -9381,3 +9381,9 @@ on the 1,024 val problems: elicited child 0.971, taught child 0.957. Teammate's 
   sentence pointing to the second task. Section 4: one sentence per subsection with the second task's numbers
   (circuits: reuse 0.98-1.00 vs 0.00, CMAP >= 0.998 vs -0.07 to -0.17; state: preference +5.4 vs -0.01; link gap
   1.000 vs 0.499 / base 0.510). The main-text dormant-capability sentence was removed with its appendix subsection.
+- SEEDS RESULT (owner's log), perm2x10tsc children, seeds 1 and 2 (seed 316 = the original): elicited child 75 / 75
+  steps, taught 550 / 525 -> 7.3x / 7.0x (seed 316: 6.7x; mean 75 vs 525 steps, 7.0x). Functional reuse share
+  (k = 20/40/80): elicit 1.00 / 0.99 / 0.99 in both, teach 0.00. CMAP forward_nologits (k = 10/20/40): elicit s1
+  0.998 / 1.000 / 1.000 vs p95 0.879 / 0.990 / 0.999, s2 0.998 / 0.999 / 0.999 vs p95 0.803 / 0.964 / 0.998; teach s1
+  -0.121 / -0.268 / -0.119 vs p95 0.013 / 0.012 / 0.002, s2 -0.089 / -0.175 / -0.098 vs p95 0.017 / 0.014 / 0.000.
+  Every pre-registered seed criterion passes. icml_final appendix: three-seed values, pending note removed.
