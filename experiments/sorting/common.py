@@ -53,14 +53,16 @@ def answer_scores(model, tok, prompts: list[str], answers: list[str], device: st
     pa = [enc(tok, p, a) for p, a in zip(prompts, answers)]
     n = len(pa)
     nll, cnt, em = [0.0] * n, [0] * n, [False] * n
-    for idx in groups([len(p) + len(a) for p, a in pa], bs):
+    lens = [len(p) + len(a) for p, a in pa]
+    bs = max(1, min(bs, 16_384 // max(lens)))         # long (few-shot) prompts: fewer rows per batch
+    for idx in groups(lens, bs):
         ids = torch.tensor([pa[i][0] + pa[i][1] for i in idx], device=device)
-        lp = torch.log_softmax(model(input_ids=ids).logits.float(), -1)
+        logits = model(input_ids=ids).logits
         for r, i in enumerate(idx):
             p, a = pa[i]
             pos = torch.arange(len(p) - 1, len(p) - 1 + len(a), device=device)
             tgt = torch.tensor(a, device=device)
-            row = lp[r, pos]
+            row = torch.log_softmax(logits[r, pos].float(), -1)   # normalise only at the answer positions
             nll[i] = float(-row[torch.arange(len(a)), tgt].sum())
             cnt[i] = len(a)
             em[i] = bool((row.argmax(-1) == tgt).all())

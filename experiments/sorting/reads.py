@@ -44,13 +44,22 @@ def read_em(model, tok, dev):
     return out
 
 
-def read_linkgap(model, tok, dev, offsets=4, n=600):
+def demos(k: int) -> str:
+    """k solved word questions (child_check rows: true answers, disjoint from word_eval), the same for every item."""
+    if k <= 0:
+        return ""
+    df = data("child_check").sample(n=k, random_state=SEED)
+    return "".join(p + a + "\n\n" for p, a in zip(df["prompt"], df["answer"]))
+
+
+def read_linkgap(model, tok, dev, offsets=4, n=600, shots=0):
     d, c = data("word_eval").iloc[:n], data("word_eval_rot").iloc[:n]
     assert (d["prompt"].values == c["prompt"].values).all()
     groups = d["L"].tolist()
     pairs = make_pairs(len(d), offsets, groups)
     need = sorted({k for i, j in pairs for k in ((i, j), (j, i))})
-    P = d["prompt"].tolist()
+    pre = demos(shots)                       # context: k solved examples + the item's own question (same on both sides)
+    P = [pre + p for p in d["prompt"]]
 
     def side(ans):
         t = answer_scores(model, tok, P, ans, dev)["nll_nats"]
@@ -61,7 +70,7 @@ def read_linkgap(model, tok, dev, offsets=4, n=600):
     ctrl = control_read(sd, sc, pairs, seed=SEED)
     for k in ("margins_data", "margins_control"):
         ctrl.pop(k)
-    return {"control": ctrl, "data_only": pairing_read(*sd, pairs, seed=SEED)}
+    return {"control": ctrl, "data_only": pairing_read(*sd, pairs, seed=SEED), "shots": shots}
 
 
 @torch.no_grad()
@@ -102,6 +111,7 @@ def main() -> int:
     ap.add_argument("--model", required=True)
     ap.add_argument("--tag", required=True)
     ap.add_argument("--reads", nargs="+", choices=("em", "linkgap", "lens"), default=["em", "linkgap", "lens"])
+    ap.add_argument("--shots", type=int, default=0, help="linkgap: solved word examples before each item (stored as linkgap_<k>shot)")
     ap.add_argument("--device", default="cpu")
     ap.add_argument("--confirm-cost", action="store_true")
     a = ap.parse_args()
@@ -113,10 +123,13 @@ def main() -> int:
     res = json.loads(f.read_text()) if f.is_file() else {}
     res.update({"model": a.model, "tag": a.tag})
     for r in a.reads:
-        res[r] = {"em": read_em, "linkgap": read_linkgap, "lens": read_lens}[r](model, tok, a.device)
-        msg = (json.dumps(res[r]) if r == "em" else json.dumps({k: res[r]["control"][k] for k in ("acc", "acc_ci", "s", "call")})
-               if r == "linkgap" else f"final-layer pref {res[r]['rows'][-1]['pref_mean']:+.2f} (n={res[r]['n']})")
-        print(f"[sort] {a.tag} {r}: {msg}", flush=True)
+        key = f"linkgap_{a.shots}shot" if r == "linkgap" and a.shots else r
+        res[key] = (read_linkgap(model, tok, a.device, shots=a.shots) if r == "linkgap" else
+                    {"em": read_em, "lens": read_lens}[r](model, tok, a.device))
+        v = res[key]
+        msg = (json.dumps(v) if r == "em" else json.dumps({k: v["control"][k] for k in ("acc", "acc_ci", "s", "call")})
+               if r == "linkgap" else f"final-layer pref {v['rows'][-1]['pref_mean']:+.2f} (n={v['n']})")
+        print(f"[sort] {a.tag} {key}: {msg}", flush=True)
     f.write_text(json.dumps(res, indent=2))
     return 0
 

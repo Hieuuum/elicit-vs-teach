@@ -9160,3 +9160,19 @@ on the 1,024 val problems: elicited child 0.971, taught child 0.957. Teammate's 
     +0.00 / +0.57 / +0.73; base -0.01 / -0.02 / -0.00 / +0.58; teach parent -0.03 / -0.00 / +0.00 / +0.60.
     Only the elicit parent pays less for the true answers at 21.5K.
 - Caveats: one seed; ratio 3.25x near the 3x threshold (checks every 25 steps); node-level circuits.
+
+### 2026-12-11 — the link-gap miss on perm2x10ts: diagnosis and a few-shot context test (pre-registered)
+
+- Owner asked: is the miss a gate, can it be fixed, a different control? Not a gate (a gate is a cost rotated
+  answers also pay; the elicited child pays for routing the word question to the held skill, which rotated answers
+  never build). Not fixable by the control: the data side alone shows no advantage (acc* ~0.48), and a control can
+  only remove advantage. The paper already states the one-sidedness ("information that no likelihood reflects
+  reads teach"); perm2x10ts is a controlled instance: held but unreachable from the prompt reads teach.
+- Candidate fix = a different CONTEXT: k solved word examples (child_check rows, disjoint from word_eval, true
+  answers, the same for every item) before the item's own question, on both the data and the control side.
+  General (needs no knowledge of the model's native notation). reads.py --shots k -> linkgap_<k>shot; zero-shot
+  read unchanged. common.answer_scores now normalises only at the answer positions and sizes batches by tokens
+  (8-shot prompts ~800 tokens ran out of memory); zero-shot values reproduce exactly.
+- Pre-registered (perm2x10ts, k = 8): elicit parent reads elicit; base and teach parent read teach. If the elicit
+  parent stays teach, the miss stands as a documented boundary (a 160M TinyStories model may do little in-context
+  learning). If the base or teach parent reads elicit, the k-shot context leaks the task and is not adopted.
