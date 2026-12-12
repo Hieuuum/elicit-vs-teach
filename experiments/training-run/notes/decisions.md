@@ -9387,3 +9387,14 @@ on the 1,024 val problems: elicited child 0.971, taught child 0.957. Teammate's 
   0.998 / 1.000 / 1.000 vs p95 0.879 / 0.990 / 0.999, s2 0.998 / 0.999 / 0.999 vs p95 0.803 / 0.964 / 0.998; teach s1
   -0.121 / -0.268 / -0.119 vs p95 0.013 / 0.012 / 0.002, s2 -0.089 / -0.175 / -0.098 vs p95 0.017 / 0.014 / 0.000.
   Every pre-registered seed criterion passes. icml_final appendix: three-seed values, pending note removed.
+
+### 2026-12-12 — arithmetic toy: extra child seeds (pre-registered)
+
+- Owner: multiple seeds for the main toy task. run_seeds_arith.sh: same parents, same data and held-out split
+  (data.seed, prompt_seed unchanged), train.seed = 1 and 2; the teammate's fresh-stage overlay (batch 256, lr 4e-5,
+  compile, checks every 500, cap 93,750) then the hard-acc continuation; 20K test EM; the circuit table
+  (run_circuits_rebuilt.sh, now CHILD_SUFFIX=-s<seed>); lens settle layer, per-prompt patching, shared direction.
+- Pre-registered, per seed: taught child needs more examples than the elicited child at the fresh stage (>= 3x);
+  overlap margin > 0 elicit, ~0 teach; functional reuse > 1/2 elicit, < 1/2 teach; CMAP above the random p95 for
+  elicit, below 0 for teach; patched exact match elicit > teach; one-direction share teach > elicit. Reported as
+  3-seed values (seed 316 + 1 + 2).
