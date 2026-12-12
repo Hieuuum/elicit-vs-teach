@@ -26,7 +26,7 @@ from common import answer_scores, data, format_valid, greedy, load
 from geode.adapt import layout
 from geode.edl.pairing import control_read, make_pairs, pairing_read
 
-OUT = HERE / "results" / os.environ.get("EVT_TOY", "sorting")
+OUT = HERE / "results" / (os.environ.get("EVT_TOY", "sorting") + ("_" + os.environ["GEODE_PG_RUN"] if os.environ.get("GEODE_PG_RUN") else ""))
 SEED = 316
 
 

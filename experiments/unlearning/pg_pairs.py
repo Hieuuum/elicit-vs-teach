@@ -54,7 +54,8 @@ def store() -> Path:
 
 
 def out_dir() -> Path:
-    return store() / "unlearning" / "wmdp" / "pg_pairs"
+    run = os.environ.get("GEODE_PG_RUN", "")   # V1.17 reruns write beside the originals
+    return store() / "unlearning" / "wmdp" / ("pg_pairs" + ("_" + run if run else ""))
 
 
 def split_rows(df) -> tuple[list[str], list[str]]:

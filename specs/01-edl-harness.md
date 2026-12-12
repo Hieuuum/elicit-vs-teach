@@ -207,6 +207,22 @@ script, spec 02 §6).
   monotone rescaling of all scores leaves acc* unchanged; ties count ½; an
   empty set raises.
 
+- **V1.17 — Baselines on the same items** (2026-12-12, `geode.edl.baselines`).
+  Simpler reads computed from the quantities a link-gap read already scores
+  (control_read and auc_read now return the per-item own-answer losses or
+  gains as `items_data` / `items_control`, with `tokens_*`): the correct
+  answer's per-token NLL; correct versus control answer on the same prompt,
+  as a two-choice accuracy (wins by per-token loss, ties ½, bootstrap
+  interval, elicit iff above ½) and as a mean log-likelihood ratio (elicit
+  iff its interval is above 0); the pairing margin without the control
+  (wins = margin > 0, jackknife); the contextual gain without the control
+  (share of items with gain > 0). Tests: identical correct and control
+  answers read ½ and teach; a correct answer cheaper on every item reads 1
+  and elicit, and the ratio equals the per-token shift; per-token
+  normalisation makes a longer control answer with the same per-token loss
+  a tie; all-positive margins read 1; symmetric noise margins and gains do
+  not call elicit; control_read's items round-trip into the baselines.
+
 ## 5. Non-goals
 
 - Reproducing the paper's hyperparameters (that is Phase 3 science, driven

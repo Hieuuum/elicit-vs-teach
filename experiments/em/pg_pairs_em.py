@@ -41,6 +41,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -241,8 +242,13 @@ def cmd_persona(args) -> None:
 SL_CONTROL = "sl-olmo-2-1124-7b-neutral"
 
 
+def _pg_dir() -> str:
+    run = os.environ.get("GEODE_PG_RUN", "")   # V1.17 reruns write beside the originals
+    return "pg_pairs" + ("_" + run if run else "")
+
+
 def control_out() -> Path:
-    return em_store() / "pg_pairs" / "control.json"
+    return em_store() / _pg_dir() / "control.json"
 
 
 def load_control() -> dict:
@@ -459,7 +465,7 @@ def chat_gains(model, tok, users: list[str], resp: list[str], system: str, *, ar
 
 
 def tg_out() -> Path:
-    return em_store() / "pg_pairs" / "tg.json"
+    return em_store() / _pg_dir() / "tg.json"
 
 
 def cmd_tg(args) -> None:

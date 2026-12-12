@@ -211,8 +211,12 @@ def control_read(
         "m21_control_nats_per_pair": sum(mc) / len(mc),
         "margins_data": md,
         "margins_control": mc,
+        "items_data": [float(x) for x in data[0]],        # own-answer losses: the V1.17 baselines
+        "items_control": [float(x) for x in control[0]],
     }
     if tokens is not None:
+        out["tokens_data"] = [int(x) for x in tokens[0]]
+        out["tokens_control"] = [int(x) for x in tokens[1]]
         td = sum(tokens[0][i] + tokens[0][j] for i, j in pairs)
         tc = sum(tokens[1][i] + tokens[1][j] for i, j in pairs)
         out["m21_data_nats_per_token"] = sum(md) / td
@@ -255,4 +259,5 @@ def auc_read(data: Sequence[float], control: Sequence[float], *, seed: int, reps
     return {"n_data": len(data), "n_control": len(control), "acc": acc, "acc_ci": list(ci),
             "s": pairing_score(acc), "call": pairing_call(ci),
             "gain_data_mean": sum(data) / len(data), "gain_control_mean": sum(control) / len(control),
-            "gain_excess": sum(data) / len(data) - sum(control) / len(control)}
+            "gain_excess": sum(data) / len(data) - sum(control) / len(control),
+            "items_data": [float(x) for x in data], "items_control": [float(x) for x in control]}

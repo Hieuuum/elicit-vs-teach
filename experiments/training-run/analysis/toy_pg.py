@@ -73,7 +73,7 @@ sys.path.insert(0, str(HERE))
 from geode.edl.pairing import bootstrap_ci, make_pairs, pair_accuracy, ring_pairs  # noqa: E402,F401
 
 CONFIGS = REPO_ROOT / "experiments" / "training-run" / "configs"
-OUT = REPO_ROOT / "experiments" / "training-run" / "results" / "toy_pg"
+OUT = REPO_ROOT / "experiments" / "training-run" / "results" / ("toy_pg" + ("_" + os.environ.get("GEODE_PG_RUN", "") if os.environ.get("GEODE_PG_RUN", "") else ""))  # V1.17 reruns
 TOKENIZER = "meta-llama/Llama-3.2-1B"
 SEED = 316   # grad_transfer.py --seed default: the B rows and rotations of results/m21_sweep
 

@@ -9398,3 +9398,21 @@ on the 1,024 val problems: elicited child 0.971, taught child 0.957. Teammate's 
   overlap margin > 0 elicit, ~0 teach; functional reuse > 1/2 elicit, < 1/2 teach; CMAP above the random p95 for
   elicit, below 0 for teach; patched exact match elicit > teach; one-direction share teach > elicit. Reported as
   3-seed values (seed 316 + 1 + 2).
+
+### 2026-12-12 — the link gap against simpler baselines (pre-registered, before any read)
+
+- Reviewer concern (owner): does the link gap add anything beyond likelihood-based measures? Built
+  geode.edl.baselines (V1.17): control_read / auc_read now also return the per-item own-answer losses (gains for
+  TG), so every link-gap read yields, on the same items: correct-answer NLL per token; correct vs control answer
+  on the same prompt (two-choice accuracy, and the mean log-likelihood ratio); the pairing margin without the
+  control; the contextual gain without the control (TG). run_baselines.sh reruns every read in the paper with
+  GEODE_PG_RUN=bl (outputs beside the originals); experiments/baselines/report.py tabulates (~3.5 GPU-h).
+- Already in hand, no run: generation accuracy is 0.00 for both arithmetic parents (Table 1), so standard
+  accuracy cannot separate them by construction; answer rank does (174 vs 1,628) but has no chance level.
+- Ground truth used: toy arms (construction), second task (construction), unlearning cannot-know anchor and TOFU
+  retain = teach, the two originals and TOFU original = elicit. SL rows reported without ground truth here.
+- Pre-registered: (B1) the link gap's calls equal the paper's on every rerun read (same items, same seeds).
+  (B2) The uncorrected pairing margin calls elicit on at least one ground-truth teach case. (B3) The verdict "the
+  link gap adds information" is stated only if every baseline with a chance level errs on at least one
+  ground-truth case the link gap gets right; otherwise the paper reports which baseline matches it and where.
+  NLL has no chance level and is compared by whether it orders the ground-truth classes within an application.
